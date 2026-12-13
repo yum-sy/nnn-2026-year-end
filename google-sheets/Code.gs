@@ -122,6 +122,10 @@ function exportRoster(){
  SpreadsheetApp.getUi().showModalDialog(html,'JSON 복사 후 비공개 파일에 저장');
 }
 function syncRoster(){
+ const result=syncRosterRecord();
+ SpreadsheetApp.getUi().alert(syncSummary(result));
+}
+function syncRosterRecord(){
  const lock=LockService.getDocumentLock();if(!lock.tryLock(1000))throw Error('동기화 진행 중');
  let result,request;
  try{
@@ -133,18 +137,32 @@ function syncRoster(){
   let resp;
   try{resp=UrlFetchApp.fetch(url,options);}catch(e){resp=UrlFetchApp.fetch(url,options);}
   result=JSON.parse(resp.getContentText());
-  if(!result.success)throw Error((result.errors||['HTTP '+resp.getResponseCode()]).join('\n'));
+  const status=resp.getResponseCode();
+  if(status!==200||!result.success)throw Error((result.errors||['HTTP '+status]).join('\n'));
+  const counts=[result.insertedCount,result.updatedCount,result.unchangedCount];
+  if(result.syncId!==request.syncId||result.skippedCount!==request.skippedCount||
+     result.totalPlayers!==request.players.length+request.skippedCount||
+     !counts.every(n=>Number.isInteger(n)&&n>=0)||
+     counts.reduce((a,b)=>a+b,0)!==request.players.length||!Array.isArray(result.errors)||result.errors.length){
+   throw Error('동기화 응답의 요청 ID 또는 선수 집계가 일치하지 않습니다. 재조회가 필요합니다.');
+  }
  }catch(e){
   result={success:false,syncId:request?.syncId||Utilities.getUuid(),syncedAt:new Date().toISOString(),totalPlayers:request?request.players.length+request.skippedCount:0,insertedCount:0,updatedCount:0,unchangedCount:0,skippedCount:request?.skippedCount||0,errors:[String(e.message)]};
- }finally{lock.releaseLock();}
+ }
+ try{
  const book=SpreadsheetApp.getActive(),log=book.getSheetByName('동기화 기록')||book.insertSheet('동기화 기록');
  if(!log.getLastRow())log.appendRow(['동기화 ID','일시','성공','전체','신규','수정','동일','제외','오류']);
  log.appendRow([result.syncId,result.syncedAt,result.success,result.totalPlayers,result.insertedCount,result.updatedCount,result.unchangedCount,result.skippedCount,result.errors.join('\n')]);
- lastSync();
+ SpreadsheetApp.flush();
+ return result;
+ }finally{lock.releaseLock();}
+}
+function syncSummary(r){
+ return (r.success?'동기화 완료':'동기화 실패')+'\n'+r.syncedAt+'\n전체 '+r.totalPlayers+'명 · 신규 '+r.insertedCount+' · 수정 '+r.updatedCount+' · 동일 '+r.unchangedCount+' · 제외 '+r.skippedCount+'\n'+(r.errors.join('\n')||r.syncId);
 }
 function lastSync(){
  const s=SpreadsheetApp.getActive().getSheetByName('동기화 기록');
  if(!s||s.getLastRow()<2){SpreadsheetApp.getUi().alert('동기화 기록이 없습니다.');return;}
  const [id,date,ok,total,added,updated,same,skipped,error]=s.getRange(s.getLastRow(),1,1,9).getValues()[0];
- SpreadsheetApp.getUi().alert((ok?'동기화 완료':'동기화 실패')+'\n'+date+'\n전체 '+total+'명 · 신규 '+added+' · 수정 '+updated+' · 동일 '+same+' · 제외 '+skipped+'\n'+(error||id));
+ SpreadsheetApp.getUi().alert(syncSummary({success:ok,syncedAt:date,totalPlayers:total,insertedCount:added,updatedCount:updated,unchangedCount:same,skippedCount:skipped,errors:error?[error]:[],syncId:id}));
 }

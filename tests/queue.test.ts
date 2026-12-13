@@ -19,9 +19,9 @@ test('15 concurrent sessions, lease failure, atomic replacement and 45-success c
   await sql(readFileSync('supabase/migrations/202612140001_core.sql','utf8'))
   for(const p of profiles)await sql('insert into players(id,number,name_key,profile) values($1,$2,$3,$4)',[p.id,p.playerNumber,p.name,p])
   await sql('update event_settings set enabled=true')
-  const submit=async(p:typeof profiles[number],key=crypto.randomUUID())=>{
+  const submit=async(p:typeof profiles[number],key=crypto.randomUUID(),mode:'AI'|'ORIGINAL'='AI')=>{
    const id=crypto.randomUUID()
-   return (await sql('select * from reserve($1,$2,$3,$4,$5,$6)',[p.id,key,id,id,draw(p,id,'AI'),true])).rows[0]
+   return (await sql('select * from reserve($1,$2,$3,$4,$5,$6)',[p.id,key,id,id,draw(p,id,mode),true])).rows[0]
   }
   const claim=async()=>(await sql('select * from claim_job()')).rows[0]
   const finish=async(j:{id:string,attempts:number},err:string|null=null)=>(await sql('select finish_job($1,$2,$3) ok',[j.id,j.attempts,err])).rows[0].ok
@@ -76,5 +76,48 @@ test('15 concurrent sessions, lease failure, atomic replacement and 45-success c
   await finish(await claim())
   const next=(await sql('select profile from players where number=1')).rows[0].profile
   assert.equal((await submit(next)).snapshot.name,edited.name)
+  // Mock pg_net records dispatch counts without starting network requests.
+  await sql(`create schema vault; create schema net;
+    create table vault.decrypted_secrets(name text, decrypted_secret text);
+    insert into vault.decrypted_secrets values ('nnn_worker_url','private-fixture'),('nnn_worker_secret','test');
+    create table net.requests(id int generated always as identity);
+    create function net.http_post(url text, headers jsonb, body jsonb, timeout_milliseconds int)
+      returns int language sql as $$ insert into net.requests default values returning id $$;`)
+  await sql(readFileSync('supabase/migrations/202612140006_dispatch_capacity.sql','utf8'))
+  const dispatch=async()=>{
+   await sql('truncate net.requests')
+   await sql('select public.dispatch_nnn()')
+   return (await sql('select count(*)::int as n from net.requests')).rows[0].n
+  }
+  await sql('delete from cleanup')
+  await sql('update event_settings set enabled=false')
+  assert.equal(await dispatch(),0)
+  await sql('update event_settings set enabled=true,concurrency=1,call_limit=calls+1')
+  assert.equal(await dispatch(),1)
+  const paid=await claim()
+  const other=(await sql('select profile from players where number=2')).rows[0].profile
+  const overBudget=await submit(other)
+  assert.equal(await dispatch(),0)
+  assert.equal(await finish(paid),true)
+  assert.equal((await claim()).id,null)
+  const failure=(await sql('select status,error from generation_jobs where id=$1',[overBudget.id])).rows[0]
+  assert.deepEqual(failure,{status:'FAILED',error:'RATE_LIMITED'})
+  const limits=(await sql('select calls,call_limit from event_settings')).rows[0]
+  assert.equal(limits.calls,limits.call_limit)
+  const original=await submit(other,crypto.randomUUID(),'ORIGINAL')
+  const fallback=await claim()
+  assert.equal(fallback.id,original.id)
+  await finish(fallback)
+  assert.equal((await sql('select calls from event_settings')).rows[0].calls,limits.calls)
+  const stored=(await sql('select count,card from players where number=2')).rows[0]
+  assert.equal(stored.count,1);assert.equal(stored.card.imageMode,'ORIGINAL')
+  assert.ok((await sql("select from cleanup where bucket='originals' and path=$1",[fallback.source])).rowCount)
+  const roles=await sql(`select rolname,has_table_privilege(rolname,'players','select') as read_profiles,
+    has_table_privilege(rolname,'players','update') as write_counts,
+    has_function_privilege(rolname,'claim_job()','execute') as claim,
+    has_function_privilege(rolname,'sync_profiles(jsonb)','execute') as sync
+    from pg_roles where rolname in ('anon','authenticated')`)
+  for(const row of roles.rows)assert.deepEqual([row.read_profiles,row.write_counts,row.claim,row.sync],[false,false,false,false])
+  assert.equal((await sql("select bool_and(relrowsecurity) as secured from pg_class where relname in ('players','generation_jobs','player_syncs','event_settings','request_limits','cleanup')")).rows[0].secured,true)
  }finally{await pool.end();await server.stop();rmSync(dir,{recursive:true,force:true})}
 })

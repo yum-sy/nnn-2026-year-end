@@ -8,11 +8,13 @@ export async function sanitize(file:FormDataEntryValue|null,loadCodec:()=>Promis
  try{
   const {width,height,type}=imageSize(bytes)
   if(!['png','jpg','webp'].includes(type??'')||!width||!height||width*height>12000000)throw Error()
-  ready??=loadCodec().then(async bytes=>{
+ }catch{throw Error('INVALID_IMAGE')}
+ ready??=loadCodec().then(async bytes=>{
    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
    await initializeImageMagick(new Uint8Array(await new Response(stream).arrayBuffer()))
-  })
-  await ready
+  }).catch(()=>{ready=undefined;throw Error('STORAGE_FAILED')})
+ await ready
+ try{
   return ImageMagick.read(bytes,img=>{
    if(!new Set<string>([MagickFormat.Jpeg,MagickFormat.Png,MagickFormat.WebP]).has(img.format))throw Error()
    img.autoOrient()
