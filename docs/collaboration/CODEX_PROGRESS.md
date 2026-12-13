@@ -5,3 +5,5 @@
 - Supabase의 함수 업로드 본문 제한을 확인해 이미지 코덱을 private Storage로 옮겼다. 코드 변경은 6ae4a68에 있다.
 - 승인 데이터 동기화 API 및 시트 생성 스크립트를 cb8ca78에서 통합했다. 로컬 DB에서 기존 UUID·횟수·카드·공개 설정 유지와 이름 중복 시 일괄 롤백을 검사했다.
 - Claude Code 연동 시 [공통 계약](../API_CONTRACT.md)의 현재 카드, activeJobId, 재요청 UUID, 만료된 signed URL의 재발급 규칙을 확인한다.
+
+- 9b26db1에서 상태 조회의 일관성, 코덱 로딩 재시도, 429와 스케줄러 슬롯 처리를 수정했다. 새 코드는 feature/backend에 push했고 테스트 및 배포 범위는 아침 보고서를 따른다.
