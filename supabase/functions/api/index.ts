@@ -1,3 +1,4 @@
+import {z} from 'zod'
 import {db,env,value,publicCard} from '../_shared/db.ts'
 import {issue,subject} from '../_shared/session.ts'
 import {sanitize} from './photo.ts'
@@ -27,7 +28,7 @@ async function body(req:Request,max:number){
 }
 Deno.serve(async req=>{
  const origin=req.headers.get('origin')
- const headers=new Headers({'Cache-Control':'no-store','Vary':'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'})
+ const headers=new Headers({'Cache-Control':'no-store','Vary':'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'GET,POST,OPTIONS'})
  const send=(data:unknown,status=200)=>Response.json(data,{status,headers})
  try{
   if(origin){if(!env('ALLOWED_ORIGINS').split(',').includes(origin))return send(problem('FORBIDDEN'),403);headers.set('Access-Control-Allow-Origin',origin)}
@@ -41,31 +42,36 @@ Deno.serve(async req=>{
    return send({totalSlots:15,slots,revealedCount,collectionComplete:revealedCount===15})
   }
   const verify=route==='POST /player/verify'
-  let query=db.from('players').select('*')
+  const playerId=verify?null:await subject(req.headers.get('Authorization'),env('SESSION_SECRET'))
+  if(route==='GET /generation/status'){
+   const id=z.uuid().safeParse(url.searchParams.get('jobId'))
+   if(!id.success)throw Error('INVALID_REQUEST')
+   // The job and current card must come from the same committed database snapshot.
+   const j=await value(db.from('generation_jobs').select('id,status,error,owner:players!inner(count,card,profile->>enabled)').eq('id',id.data).eq('player',playerId).maybeSingle())
+   if(!j)throw Error('NOT_FOUND')
+   const owner=Array.isArray(j.owner)?j.owner[0]:j.owner
+   if(owner.enabled!=='true')throw Error('PLAYER_DISABLED')
+   return send({...job(j),generationCount:owner.count,remainingGenerations:3-owner.count,card:j.status==='SUCCEEDED'&&owner.card?.id===j.id?await publicCard(owner.card):null,error:j.error?problem(j.error):null})
+  }
+  let query=db.from('players').select('*,generation_jobs(id)').in('generation_jobs.status',['QUEUED','PROCESSING'])
   if(verify){
    await limit('verify',90)
    const parsed=verifyRequest.safeParse(await (await body(req,4096)).json())
    if(!parsed.success)throw Error('INVALID_REQUEST')
    query=query.eq('name_key',normalizeName(parsed.data.name))
-  }else query=query.eq('id',await subject(req.headers.get('Authorization'),env('SESSION_SECRET')))
+  }else query=query.eq('id',playerId)
   const p=await value(query.maybeSingle())
   if(!p)throw Error('PLAYER_NOT_FOUND')
   if(!p.profile.enabled)throw Error('PLAYER_DISABLED')
   const counts={generationCount:p.count,remainingGenerations:3-p.count}
   if(verify||route==='GET /player/card'){
-   const active=await value(db.from('generation_jobs').select('id').eq('player',p.id).in('status',['QUEUED','PROCESSING']).maybeSingle())
-   return send({...counts,currentCard:await publicCard(p.card),collectionVisibility:p.visible,activeJobId:active?.id??null,...(verify?{playerId:p.id,displayName:p.profile.name,sessionToken:await issue(p.id,env('SESSION_SECRET'))}:{})})
+   return send({...counts,currentCard:await publicCard(p.card),collectionVisibility:p.visible,activeJobId:p.generation_jobs[0]?.id??null,...(verify?{playerId:p.id,displayName:p.profile.name,sessionToken:await issue(p.id,env('SESSION_SECRET'))}:{})})
   }
   if(route==='POST /player/visibility'){
    const parsed=visibilityRequest.safeParse(await (await body(req,4096)).json())
    if(!parsed.success)throw Error('INVALID_REQUEST')
    await value(db.from('players').update({visible:parsed.data.visible}).eq('id',p.id))
    return send({success:true,collectionVisibility:parsed.data.visible})
-  }
-  if(route==='GET /generation/status'){
-   const j=await value(db.from('generation_jobs').select('id,status,error').eq('id',url.searchParams.get('jobId')).eq('player',p.id).maybeSingle())
-   if(!j)throw Error('NOT_FOUND')
-   return send({...job(j),...counts,card:j.status==='SUCCEEDED'&&p.card?.id===j.id?await publicCard(p.card):null,error:j.error?problem(j.error):null})
   }
   if(route!=='POST /generation/create')throw Error('NOT_FOUND')
   await limit('create:'+p.id,12)

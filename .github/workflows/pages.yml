@@ -23,7 +23,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: gzip -c node_modules/@imagemagick/magick-wasm/dist/x86/magick.wasm > supabase/functions/api/magick.wasm.gz
-      - run: npx deno check --config supabase/functions/deno.json supabase/functions/{api,worker}/index.ts
+      - run: npx deno check --config supabase/functions/deno.json supabase/functions/{api,worker,sync-players}/index.ts
       - run: npx deno test --allow-read --allow-env --config supabase/functions/deno.json tests/edge
       - run: npm run build
         env:
