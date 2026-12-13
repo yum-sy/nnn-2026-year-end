@@ -1,0 +1,91 @@
+import {db,env,value,publicCard} from '../_shared/db.ts'
+import {issue,subject} from '../_shared/session.ts'
+import {sanitize} from './photo.ts'
+import {createFields,verifyRequest,visibilityRequest} from '../../../shared/schemas.ts'
+import {normalizeName} from '../../../shared/constants.ts'
+import {draw} from '../../../shared/draw.ts'
+const codes:Record<string,number>={INVALID_REQUEST:400,PLAYER_NOT_FOUND:404,PLAYER_DISABLED:403,INVALID_IMAGE:400,IMAGE_TOO_LARGE:413,CONSENT_REQUIRED:400,SESSION_EXPIRED:401,GENERATION_LIMIT_REACHED:409,GENERATION_IN_PROGRESS:409,REPLACEMENT_CONFIRMATION_REQUIRED:409,RATE_LIMITED:429,SERVICE_PAUSED:503,IMAGE_GENERATION_FAILED:502,STORAGE_FAILED:503,INTERNAL_ERROR:500,NOT_FOUND:404}
+const problem=(code:string)=>({errorCode:code,message:code,retryable:['RATE_LIMITED','STORAGE_FAILED','INTERNAL_ERROR'].includes(code)})
+const stage:Record<string,string>={QUEUED:'WAITING',PROCESSING:'GENERATING_IMAGE',SUCCEEDED:'FINALIZED',FAILED:'FAILED'}
+const job=(j:{id:string,status:string})=>({jobId:j.id,status:j.status,stage:stage[j.status]})
+async function limit(key:string,max:number){
+ if(!await value(db.rpc('allow_request',{k:key,ceiling:max})))throw Error('RATE_LIMITED')
+}
+async function body(req:Request,max:number){
+ const chunks:Uint8Array<ArrayBuffer>[]=[]
+ let size=0
+ const reader=req.body?.getReader()
+ if(!reader)throw Error('INVALID_REQUEST')
+ while(true){
+  const part=await reader.read()
+  if(part.done)break
+  size+=part.value.length
+  if(size>max){await reader.cancel();throw Error('IMAGE_TOO_LARGE')}
+  chunks.push(new Uint8Array(part.value))
+ }
+ return new Response(new Blob(chunks),{headers:{'Content-Type':req.headers.get('content-type')??''}})
+}
+Deno.serve(async req=>{
+ const origin=req.headers.get('origin')
+ const headers=new Headers({'Cache-Control':'no-store','Vary':'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'})
+ const send=(data:unknown,status=200)=>Response.json(data,{status,headers})
+ try{
+  if(origin){if(!env('ALLOWED_ORIGINS').split(',').includes(origin))return send(problem('FORBIDDEN'),403);headers.set('Access-Control-Allow-Origin',origin)}
+  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
+  const url=new URL(req.url),route=req.method+' '+url.pathname.replace(/^.*?\/api(?=\/)/,'')
+  if(route==='GET /collection'){
+   await limit('collection',300)
+   const rows=await value(db.from('players').select('number,card').eq('visible',true).eq('profile->>enabled','true').not('card','is',null))
+   const slots=await Promise.all(Array.from({length:15},async(_,i)=>({playerNumber:i+1,card:await publicCard(rows?.find(p=>p.number===i+1)?.card??null)})))
+   const revealedCount=slots.filter(s=>s.card).length
+   return send({totalSlots:15,slots,revealedCount,collectionComplete:revealedCount===15})
+  }
+  const verify=route==='POST /player/verify'
+  let query=db.from('players').select('*')
+  if(verify){
+   await limit('verify',90)
+   const parsed=verifyRequest.safeParse(await (await body(req,4096)).json())
+   if(!parsed.success)throw Error('INVALID_REQUEST')
+   query=query.eq('name_key',normalizeName(parsed.data.name))
+  }else query=query.eq('id',await subject(req.headers.get('Authorization'),env('SESSION_SECRET')))
+  const p=await value(query.maybeSingle())
+  if(!p)throw Error('PLAYER_NOT_FOUND')
+  if(!p.profile.enabled)throw Error('PLAYER_DISABLED')
+  const counts={generationCount:p.count,remainingGenerations:3-p.count}
+  if(verify||route==='GET /player/card'){
+   const active=await value(db.from('generation_jobs').select('id').eq('player',p.id).in('status',['QUEUED','PROCESSING']).maybeSingle())
+   return send({...counts,currentCard:await publicCard(p.card),collectionVisibility:p.visible,activeJobId:active?.id??null,...(verify?{playerId:p.id,displayName:p.profile.name,sessionToken:await issue(p.id,env('SESSION_SECRET'))}:{})})
+  }
+  if(route==='POST /player/visibility'){
+   const parsed=visibilityRequest.safeParse(await (await body(req,4096)).json())
+   if(!parsed.success)throw Error('INVALID_REQUEST')
+   await value(db.from('players').update({visible:parsed.data.visible}).eq('id',p.id))
+   return send({success:true,collectionVisibility:parsed.data.visible})
+  }
+  if(route==='GET /generation/status'){
+   const j=await value(db.from('generation_jobs').select('id,status,error').eq('id',url.searchParams.get('jobId')).eq('player',p.id).maybeSingle())
+   if(!j)throw Error('NOT_FOUND')
+   return send({...job(j),...counts,card:j.status==='SUCCEEDED'&&p.card?.id===j.id?await publicCard(p.card):null,error:j.error?problem(j.error):null})
+  }
+  if(route!=='POST /generation/create')throw Error('NOT_FOUND')
+  await limit('create:'+p.id,12)
+  const form=await (await body(req,10*1024*1024+16384)).formData()
+  if(form.get('imageConsent')!=='true')throw Error('CONSENT_REQUIRED')
+  const {photo,...fields}=Object.fromEntries(form)
+  const parsed=createFields.safeParse(fields)
+  if(!parsed.success)throw Error('INVALID_REQUEST')
+  const f=parsed.data
+  const existing=await value(db.from('generation_jobs').select('id,status').eq('player',p.id).eq('request_key',f.idempotencyKey).maybeSingle())
+  if(existing)return send(job(existing),202)
+  const id=crypto.randomUUID(),src=p.id+'/'+id+'.jpg'
+  const bytes=await sanitize(photo)
+  await value(db.storage.from('originals').upload(src,bytes,{contentType:'image/jpeg'}))
+  const j=await value(db.rpc('reserve',{pid:p.id,rkey:f.idempotencyKey,jid:id,src,draft:draw(p.profile,id,f.imageMode),confirmed:f.replacementConfirmed==='true'}))
+  if(j.id!==id)await value(db.from('cleanup').upsert({bucket:'originals',path:src}))
+  return send(job(j),202)
+ }catch(e){
+  const msg=e instanceof Error?e.message:''
+  const code=Object.hasOwn(codes,msg)?msg:e instanceof SyntaxError||e instanceof TypeError?'INVALID_REQUEST':'INTERNAL_ERROR'
+  return send(problem(code),codes[code])
+ }
+})
