@@ -7,3 +7,5 @@
 - Claude Code 연동 시 [공통 계약](../API_CONTRACT.md)의 현재 카드, activeJobId, 재요청 UUID, 만료된 signed URL의 재발급 규칙을 확인한다.
 
 - 9b26db1에서 상태 조회의 일관성, 코덱 로딩 재시도, 429와 스케줄러 슬롯 처리를 수정했다. 새 코드는 feature/backend에 push했고 테스트 및 배포 범위는 아침 보고서를 따른다.
+
+- 개인 계정 비공개 시트의 Apps Script 권한과 첫 동기화를 검증했다. 15명 모두 미승인이라 제외되었으며 운영 DB 처리 ID와 시트 기록이 일치했다.
