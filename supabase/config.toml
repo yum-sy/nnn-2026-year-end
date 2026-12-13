@@ -416,9 +416,10 @@ enabled = true
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
 
 [functions.api]
-static_files = ["./functions/api/magick.wasm"]
+import_map = "./functions/deno.json"
 verify_jwt = false
 
 [functions.worker]
+import_map = "./functions/deno.json"
 verify_jwt = false
 

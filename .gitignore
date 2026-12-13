@@ -10,3 +10,5 @@ supabase/.branches/
 *.pem
 .DS_Store
 supabase/functions/api/magick.wasm
+
+supabase/functions/api/magick.wasm.gz

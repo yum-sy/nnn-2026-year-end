@@ -78,7 +78,11 @@ Deno.serve(async req=>{
   const existing=await value(db.from('generation_jobs').select('id,status').eq('player',p.id).eq('request_key',f.idempotencyKey).maybeSingle())
   if(existing)return send(job(existing),202)
   const id=crypto.randomUUID(),src=p.id+'/'+id+'.jpg'
-  const bytes=await sanitize(photo)
+  const bytes=await sanitize(photo,async()=>{
+   const codec=await value(db.storage.from('runtime-assets').download('magick-0.0.47.wasm.gz'))
+   if(!codec)throw Error('INTERNAL_ERROR')
+   return new Uint8Array(await codec.arrayBuffer())
+  })
   await value(db.storage.from('originals').upload(src,bytes,{contentType:'image/jpeg'}))
   const j=await value(db.rpc('reserve',{pid:p.id,rkey:f.idempotencyKey,jid:id,src,draft:draw(p.profile,id,f.imageMode),confirmed:f.replacementConfirmed==='true'}))
   if(j.id!==id)await value(db.from('cleanup').upsert({bucket:'originals',path:src}))

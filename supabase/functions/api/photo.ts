@@ -1,14 +1,17 @@
 import {ImageMagick,MagickFormat,initializeImageMagick} from 'npm:@imagemagick/magick-wasm@0.0.47'
 import {imageSize} from 'npm:image-size@2.0.2'
 let ready:Promise<void>|undefined
-export async function sanitize(file:FormDataEntryValue|null){
+export async function sanitize(file:FormDataEntryValue|null,loadCodec:()=>Promise<Uint8Array<ArrayBuffer>>){
  if(!(file instanceof File)||!file.size)throw Error('INVALID_IMAGE')
  if(file.size>10*1024*1024)throw Error('IMAGE_TOO_LARGE')
  const bytes=new Uint8Array(await file.arrayBuffer())
  try{
   const {width,height,type}=imageSize(bytes)
   if(!['png','jpg','webp'].includes(type??'')||!width||!height||width*height>12000000)throw Error()
-  ready??=Deno.readFile(new URL('./magick.wasm',import.meta.url)).then(b=>initializeImageMagick(b))
+  ready??=loadCodec().then(async bytes=>{
+   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+   await initializeImageMagick(new Uint8Array(await new Response(stream).arrayBuffer()))
+  })
   await ready
   return ImageMagick.read(bytes,img=>{
    if(!new Set<string>([MagickFormat.Jpeg,MagickFormat.Png,MagickFormat.WebP]).has(img.format))throw Error()
