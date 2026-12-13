@@ -423,3 +423,7 @@ verify_jwt = false
 import_map = "./functions/deno.json"
 verify_jwt = false
 
+
+[functions.sync-players]
+verify_jwt = false
+import_map = "./functions/deno.json"

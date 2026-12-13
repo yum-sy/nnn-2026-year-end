@@ -1,0 +1,1178 @@
+{
+  "schemaVersion": 1,
+  "syncId": "2fe307d7-5577-4733-8ece-f93aa5e4da1c",
+  "syncedAt": "2026-12-13T17:42:49.520Z",
+  "skippedCount": 0,
+  "players": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "playerNumber": 1,
+      "name": "가상선수01",
+      "normalizedName": "가상선수01",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "SG"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "playerNumber": 2,
+      "name": "가상선수02",
+      "normalizedName": "가상선수02",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "SF"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "playerNumber": 3,
+      "name": "가상선수03",
+      "normalizedName": "가상선수03",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "PF"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "playerNumber": 4,
+      "name": "가상선수04",
+      "normalizedName": "가상선수04",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "C"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "playerNumber": 5,
+      "name": "가상선수05",
+      "normalizedName": "가상선수05",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "PG"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "playerNumber": 6,
+      "name": "가상선수06",
+      "normalizedName": "가상선수06",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "SG"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "playerNumber": 7,
+      "name": "가상선수07",
+      "normalizedName": "가상선수07",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "SF"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000008",
+      "playerNumber": 8,
+      "name": "가상선수08",
+      "normalizedName": "가상선수08",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "PF"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000009",
+      "playerNumber": 9,
+      "name": "가상선수09",
+      "normalizedName": "가상선수09",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "C"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "playerNumber": 10,
+      "name": "가상선수10",
+      "normalizedName": "가상선수10",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "PG"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "playerNumber": 11,
+      "name": "가상선수11",
+      "normalizedName": "가상선수11",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "SG"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "playerNumber": 12,
+      "name": "가상선수12",
+      "normalizedName": "가상선수12",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "SF"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000013",
+      "playerNumber": 13,
+      "name": "가상선수13",
+      "normalizedName": "가상선수13",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "PF"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000014",
+      "playerNumber": 14,
+      "name": "가상선수14",
+      "normalizedName": "가상선수14",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "C"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000015",
+      "playerNumber": 15,
+      "name": "가상선수15",
+      "normalizedName": "가상선수15",
+      "englishName": null,
+      "jerseyNumber": null,
+      "positions": [
+        "PG"
+      ],
+      "nickname": "예시",
+      "overall": 99,
+      "rarity": "LEGENDARY",
+      "baseStats": {
+        "shooting": {
+          "threePoint": 85,
+          "midRange": 85,
+          "freeThrow": 85
+        },
+        "finishing": {
+          "layup": 85,
+          "insideScoring": 85,
+          "driving": 85
+        },
+        "playmaking": {
+          "passing": 85,
+          "ballHandling": 85,
+          "courtVision": 85
+        },
+        "defense": {
+          "perimeterDefense": 85,
+          "steal": 85,
+          "block": 85
+        },
+        "rebounding": {
+          "offensiveRebound": 85,
+          "defensiveRebound": 85,
+          "boxOut": 85
+        },
+        "physical": {
+          "speed": 85,
+          "stamina": 85,
+          "strength": 85
+        }
+      },
+      "signatureSkills": [
+        {
+          "id": "BASKETBALL",
+          "type": "BASKETBALL",
+          "name": "Quick Pass",
+          "iconId": "basketball",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        },
+        {
+          "id": "HUMOR",
+          "type": "HUMOR",
+          "name": "Snack Break",
+          "iconId": "humor",
+          "effectLabel": "Energy",
+          "effectValue": 2,
+          "description": "가상 선수용 예시입니다."
+        }
+      ],
+      "biography": "팀워크를 즐기는 가상의 선수입니다.",
+      "visualEffect": "AURA",
+      "portraitDirection": {
+        "pose": "holding a ball",
+        "expression": "confident",
+        "cameraAngle": "eye level",
+        "lighting": "arena",
+        "styleNotes": "natural texture",
+        "uniformPreference": "AUTO"
+      },
+      "enabled": true,
+      "reviewStatus": "APPROVED"
+    }
+  ]
+}

@@ -51,5 +51,30 @@ test('15 concurrent sessions, lease failure, atomic replacement and 45-success c
   await assert.rejects(submit(profiles[0]),/GENERATION_LIMIT_REACHED/)
   assert.equal((await sql("select count(*)::int total from generation_jobs where status='SUCCEEDED'")).rows[0].total,45)
   assert.equal((await sql("select count(*)::int total from players where count=3 and card->>'generationNumber'='3'")).rows[0].total,15)
+  await sql(readFileSync('supabase/migrations/202612140005_player_sync.sql','utf8'))
+  const batch=JSON.parse(readFileSync('data/examples/players.example.json','utf8'))
+  const sync=async(b)=> (await sql('select sync_profiles($1) as result',[b])).rows[0].result
+  await sql('update players set visible=true where number=1')
+  const before=(await sql('select * from players where number=1')).rows[0]
+  const edited={...batch.players[0],name:'수정된 가상 이름',normalizedName:'수정된 가상 이름',id:crypto.randomUUID()}
+  const payload={...batch,players:[edited],skippedCount:14}
+  const result=await sync(payload)
+  assert.equal(result.updatedCount,1);assert.deepEqual(await sync(payload),result)
+  assert.equal((await sync({...payload,syncId:crypto.randomUUID()})).unchangedCount,1)
+  const after=(await sql('select * from players where number=1')).rows[0]
+  for(const field of ['count','id','visible','failures','card'])assert.deepEqual(after[field],before[field])
+  assert.equal(after.profile.id,before.id)
+  const conflict={...batch.players[1],name:batch.players[2].name,normalizedName:batch.players[2].name}
+  await assert.rejects(sync({...batch,syncId:crypto.randomUUID(),players:[batch.players[0],conflict]}))
+  assert.equal((await sql('select name_key from players where number=1')).rows[0].name_key,edited.name)
+  await sql('delete from generation_jobs');await sql('delete from players')
+  const initial=await sync({...batch,syncId:crypto.randomUUID()});assert.equal(initial.insertedCount,15)
+  const existing=(await sql('select profile from players where number=1')).rows[0].profile
+  const queued=await submit(existing)
+  await sync({...payload,syncId:crypto.randomUUID()})
+  assert.equal((await sql('select snapshot from generation_jobs where id=$1',[queued.id])).rows[0].snapshot.name,existing.name)
+  await finish(await claim())
+  const next=(await sql('select profile from players where number=1')).rows[0].profile
+  assert.equal((await submit(next)).snapshot.name,edited.name)
  }finally{await pool.end();await server.stop();rmSync(dir,{recursive:true,force:true})}
 })

@@ -1,0 +1,150 @@
+const TABS=['선수 기본 정보','선수 특장점','능력치','시그니처','카드 연출'];
+const POS=['PG','SG','SF','PF','C'], REVIEW=['DRAFT','REVIEW','APPROVED'];
+const FX=['FIRE','LIGHTNING','ICE','SHIELD','TITAN','VISION','AURA','COSMIC'], KIT=['AUTO','BLACK','WHITE'];
+const GROUPS={shooting:['threePoint','midRange','freeThrow'],finishing:['layup','insideScoring','driving'],playmaking:['passing','ballHandling','courtVision'],defense:['perimeterDefense','steal','block'],rebounding:['offensiveRebound','defensiveRebound','boxOut'],physical:['speed','stamina','strength']};
+const SIG=['영문 스킬명','아이콘 ID','영문 효과명','효과 수치','한글 설명'];
+const HEAD=[
+ ['선수 고유번호','이름','영문 이름','등번호','주 포지션','부 포지션','영문 별명','활성화 여부','검수 상태','마지막 수정 일시'],
+ ['선수 고유번호','이름','농구 플레이 스타일','주요 장점','보완할 점','공격 특징','수비 특징','팀 내 역할','성격','재미있는 개인 특징','기억에 남는 에피소드','기타 참고 사항'],
+ ['선수 고유번호','이름',...'3PT|MID-RANGE|FREE THROW|LAYUP|INSIDE SCORING|DRIVING|PASSING|BALL HANDLING|COURT VISION|PERIMETER DEFENSE|STEAL|BLOCK|OFFENSIVE REBOUND|DEFENSIVE REBOUND|BOX OUT|SPEED|STAMINA|STRENGTH|SHO|FIN|PLY|DEF|REB|PHY'.split('|')],
+ ['선수 고유번호','이름',...SIG.map(x=>'농구 '+x),...SIG.map(x=>'유머 '+x)],
+ ['선수 고유번호','이름','선수 소개','특수효과','포즈','표정','카메라 앵글','조명','이미지 연출 참고 사항','유니폼 색상']
+];
+function onOpen(){
+ SpreadsheetApp.getUi().createMenu('NNN 관리').addItem('선수 데이터 유효성 검사','validateRoster').addItem('검수 완료 선수 동기화','syncRoster').addItem('마지막 동기화 결과 확인','lastSync').addSeparator().addItem('선수 DB JSON 내보내기','exportRoster').addItem('초기 템플릿 설정','setupTemplate').addToUi();
+}
+function setupTemplate(){
+ const book=SpreadsheetApp.getActive();
+ // Check every existing header before making any changes.
+ TABS.forEach((name,i)=>{
+  const s=book.getSheetByName(name);
+  if(s&&s.getLastRow()&&JSON.stringify(s.getRange(1,1,1,HEAD[i].length).getValues()[0])!==JSON.stringify(HEAD[i]))throw Error(name+' 헤더가 다릅니다. 기존 데이터를 확인하세요.');
+ });
+ book.rename('NNN 2026 - PLAYER DATABASE');
+ TABS.forEach((name,i)=>{
+  const s=book.getSheetByName(name)||book.insertSheet(name), fresh=!s.getLastRow(), cols=HEAD[i].length;
+  const range=(col,width=1)=>s.getRange(2,col,15,width);
+  if(fresh){
+   s.getRange(1,1,1,cols).setValues([HEAD[i]]);
+   range(1).setValues(Array.from({length:15},(_,k)=>[k+1]));
+   if(i===0){range(8).insertCheckboxes().setValue(true);range(9).setValue('DRAFT');range(4).setNumberFormat('@');}
+  }
+  range(1).setNumberFormat('00');
+  s.setFrozenRows(1);s.setFrozenColumns(2);
+  s.getRange(1,1,1,cols).setBackground('#18324a').setFontColor('#ffffff').setFontWeight('bold').setWrap(true);
+  s.setRowHeight(1,48);s.setColumnWidths(1,cols,i===1||i===4?170:105);s.setColumnWidth(1,95);
+  s.getRange(2,1,15,cols).setWrap(true).setVerticalAlignment('middle');s.setRowHeights(2,15,44);
+  if(!s.getFilter())s.getRange(1,1,16,cols).createFilter();
+  function list(c,values){range(c).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(values,true).setAllowInvalid(false).build());}
+  function protect(r){
+   r.setBackground('#e8eef1');
+   const tag='NNN '+r.getA1Notation();
+   if(!s.getProtections(SpreadsheetApp.ProtectionType.RANGE).some(p=>p.getDescription()===tag))r.protect().setDescription(tag).setWarningOnly(true);
+  }
+  protect(range(1));
+  if(i>0){range(2).setFormulaR1C1('=IFERROR(VLOOKUP(RC1,\'선수 기본 정보\'!R2C1:R16C2,2,FALSE)&"","")');protect(range(2));}
+  if(i===0){list(5,POS);list(6,POS);list(9,REVIEW);range(10).setNumberFormat('yyyy-mm-dd hh:mm');protect(range(10));s.setColumnWidth(10,160);}
+  if(i===2){
+   range(3,18).setDataValidation(SpreadsheetApp.newDataValidation().requireFormulaSatisfied('=AND(ISNUMBER(C2),C2=INT(C2),C2>=1,C2<=99)').setAllowInvalid(false).build());
+   for(let g=0;g<6;g++){const ref='RC'+(3+g*3)+':RC'+(5+g*3);range(21+g).setFormulaR1C1('=IF(COUNT('+ref+')=3,ROUND(AVERAGE('+ref+'),0),"")');}
+   protect(range(21,6));
+   if(fresh)s.setConditionalFormatRules([SpreadsheetApp.newConditionalFormatRule().setGradientMinpoint('#f3f7f5').setGradientMaxpoint('#63b8a1').setRanges([range(3,18)]).build()]);
+  }
+  if(i===4){list(4,FX);list(10,KIT);s.setColumnWidth(3,320);}
+  const optional=[[2,3,5,9],[],[],[5,10],[]][i];
+  s.getRange(1,1,1,cols).setNotes([HEAD[i].map((h,c)=>c===0?'01~15 고정 연결 번호':i>0&&c===1||i===2&&c>=20||i===0&&c===9?'자동 계산 또는 기록':i===1?'팀장 작성용 비공개 메모':optional.includes(c)?'선택 입력':'검수 완료 전 필수 입력')]);
+ });
+ onOpen();
+}
+function onEdit(e){
+ if(!e||!e.range)return;
+ const s=e.range.getSheet(),i=TABS.indexOf(s.getName());if(i<0||e.range.getLastRow()<2)return;
+ const start=Math.max(2,e.range.getRow()),end=Math.min(16,e.range.getLastRow());if(end<start)return;
+ const ids=s.getRange(start,1,end-start+1,1).getValues().flat().map(Number);
+ const base=e.source.getSheetByName(TABS[0]);if(!base)return;
+ base.getRange(2,1,15,1).getValues().forEach(([n],k)=>{if(ids.includes(Number(n)))base.getRange(k+2,10).setValue(new Date());});
+}
+function assemble(tables,all){
+ const errors=[],players=[],names=new Set();
+ const maps=tables.map((rows,i)=>{
+  const map=new Map();
+  rows.forEach((row,k)=>{
+   if(!row.some(v=>v!==''&&v!==null))return;
+   const id=Number(row[0]);
+   if(!Number.isInteger(id)||id<1||id>15||map.has(id))errors.push(TABS[i]+' '+(k+2)+'행 선수 고유번호 중복 또는 범위 오류');
+   else map.set(id,{row,k:k+2});
+  });return map;
+ });
+ for(const [i,map] of maps.entries())for(const n of map.keys())if(!maps[0].has(n))errors.push(TABS[i]+' '+map.get(n).k+'행 '+n+'번 기본 정보 누락');
+ let skippedCount=0;
+ for(const [n,{row:b,k}] of maps[0]){
+  const str=v=>String(v==null?'':v).trim().normalize('NFC');
+  const name=str(b[1]),review=b[8];
+  function err(i,c,reason){errors.push(n+'번 '+name+' · '+TABS[i]+' '+(maps[i].get(n)?.k||'누락')+'행 · '+HEAD[i][c]+' · '+reason);}
+  if(name&&names.has(name))err(0,1,'이름 중복');names.add(name);
+  if(!REVIEW.includes(review))err(0,8,'검수 상태 확인');
+  if(review!=='APPROVED'){skippedCount++;if(!all)continue;}
+  const rows=maps.map((m,i)=>{if(!m.has(n))err(i,0,'연결 행 없음');return m.get(n)?.row||[];});
+  function txt(i,c){const v=str(rows[i][c]);if(!v||v.length>1000)err(i,c,'1~1000자 입력');return v;}
+  function choice(i,c,options){const v=txt(i,c);if(!options.includes(v))err(i,c,'목록에서 선택');return v;}
+  const primary=choice(0,4,POS),secondary=str(b[5]);
+  if(secondary&&(!POS.includes(secondary)||secondary===primary))err(0,5,'유효한 다른 포지션 선택');
+  if(typeof b[7]!=='boolean')err(0,7,'체크박스 확인');
+  const baseStats={};let col=2;
+  Object.entries(GROUPS).forEach(([group,keys])=>{baseStats[group]={};keys.forEach(key=>{
+   const v=rows[2][col];if(!Number.isInteger(v)||v<1||v>99)err(2,col,'1~99 정수 입력');baseStats[group][key]=v;col++;
+  });});
+  const signatureSkills=['BASKETBALL','HUMOR'].map((type,j)=>{
+   const c=2+5*j,iconId=txt(3,c+1),effect=rows[3][c+3];
+   if(!/^[A-Za-z0-9_-]+$/.test(iconId))err(3,c+1,'영숫자, 밑줄, 하이픈 사용');
+   if(effect!==''&&!Number.isFinite(effect))err(3,c+3,'숫자 또는 빈칸 입력');
+   return {id:type.toLowerCase(),type,name:txt(3,c),iconId,effectLabel:txt(3,c+2),effectValue:effect===''?null:effect,description:txt(3,c+4)};
+  });
+  const p={id:'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),playerNumber:n,name:txt(0,1),normalizedName:name,englishName:str(b[2])||null,jerseyNumber:str(b[3])||null,positions:secondary?[primary,secondary]:[primary],nickname:txt(0,6),enabled:b[7],reviewStatus:review,overall:99,rarity:'LEGENDARY',signatureSkills,baseStats,biography:txt(4,2),visualEffect:choice(4,3,FX),portraitDirection:{pose:txt(4,4),expression:txt(4,5),cameraAngle:txt(4,6),lighting:txt(4,7),styleNotes:txt(4,8),uniformPreference:choice(4,9,KIT)}};
+  if(review==='APPROVED')players.push(p);
+ }
+ return {players,errors,skippedCount};
+}
+function readRoster(all){
+ const book=SpreadsheetApp.getActive();
+ return assemble(TABS.map((name,i)=>{
+  const s=book.getSheetByName(name);
+  if(!s||JSON.stringify(s.getRange(1,1,1,HEAD[i].length).getValues()[0])!==JSON.stringify(HEAD[i]))throw Error(name+' 시트 또는 헤더 확인');
+  return s.getRange(2,1,Math.max(1,s.getLastRow()-1),HEAD[i].length).getValues();
+ }),all);
+}
+function validateRoster(){const r=readRoster(true);SpreadsheetApp.getUi().alert(r.errors.join('\n')||'선수 데이터 검사 통과');}
+function payload(r){return {schemaVersion:1,syncId:Utilities.getUuid(),syncedAt:new Date().toISOString(),players:r.players,skippedCount:r.skippedCount};}
+function exportRoster(){
+ const r=readRoster(false);if(r.errors.length){SpreadsheetApp.getUi().alert(r.errors.join('\n'));return;}
+ const json=JSON.stringify(payload(r),null,2);
+ const html=HtmlService.createHtmlOutput('<textarea readonly style="width:98%;height:92%">'+json.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textarea>').setWidth(700).setHeight(500);
+ SpreadsheetApp.getUi().showModalDialog(html,'JSON 복사 후 비공개 파일에 저장');
+}
+function syncRoster(){
+ const lock=LockService.getDocumentLock();if(!lock.tryLock(1000))throw Error('동기화 진행 중');
+ let result,request;
+ try{
+  const r=readRoster(false);request=payload(r);
+  if(r.errors.length)throw Error(r.errors.join('\n'));
+  const cfg=PropertiesService.getScriptProperties(),url=cfg.getProperty('SUPABASE_SYNC_URL'),secret=cfg.getProperty('NNN_SYNC_SECRET');
+  if(!/^https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/sync-players$/.test(url||'')||!secret)throw Error('Script Properties의 URL과 동기화 키 확인');
+  const options={method:'post',headers:{Authorization:'Bearer '+secret},contentType:'application/json',payload:JSON.stringify(request),muteHttpExceptions:true,followRedirects:false};
+  let resp;
+  try{resp=UrlFetchApp.fetch(url,options);}catch(e){resp=UrlFetchApp.fetch(url,options);}
+  result=JSON.parse(resp.getContentText());
+  if(!result.success)throw Error((result.errors||['HTTP '+resp.getResponseCode()]).join('\n'));
+ }catch(e){
+  result={success:false,syncId:request?.syncId||Utilities.getUuid(),syncedAt:new Date().toISOString(),totalPlayers:request?request.players.length+request.skippedCount:0,insertedCount:0,updatedCount:0,unchangedCount:0,skippedCount:request?.skippedCount||0,errors:[String(e.message)]};
+ }finally{lock.releaseLock();}
+ const book=SpreadsheetApp.getActive(),log=book.getSheetByName('동기화 기록')||book.insertSheet('동기화 기록');
+ if(!log.getLastRow())log.appendRow(['동기화 ID','일시','성공','전체','신규','수정','동일','제외','오류']);
+ log.appendRow([result.syncId,result.syncedAt,result.success,result.totalPlayers,result.insertedCount,result.updatedCount,result.unchangedCount,result.skippedCount,result.errors.join('\n')]);
+ lastSync();
+}
+function lastSync(){
+ const s=SpreadsheetApp.getActive().getSheetByName('동기화 기록');
+ if(!s||s.getLastRow()<2){SpreadsheetApp.getUi().alert('동기화 기록이 없습니다.');return;}
+ const [id,date,ok,total,added,updated,same,skipped,error]=s.getRange(s.getLastRow(),1,1,9).getValues()[0];
+ SpreadsheetApp.getUi().alert((ok?'동기화 완료':'동기화 실패')+'\n'+date+'\n전체 '+total+'명 · 신규 '+added+' · 수정 '+updated+' · 동일 '+same+' · 제외 '+skipped+'\n'+(error||id));
+}
