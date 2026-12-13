@@ -29,7 +29,7 @@ test('15 photo uploads, async workers, recovery, consent and signed collection v
  const pool=new pg.Pool({database:'postgres',port:ports.pg,user:'postgres',host:'127.0.0.1',password})
  const objects=new Map<string,Buffer>()
  objects.set('runtime-assets/magick-0.0.47.wasm.gz',gzipSync(readFileSync('node_modules/@imagemagick/magick-wasm/dist/x86/magick.wasm')))
- let calls=0,failNext=false
+ let calls=0,failNext=false,cleanupUnavailable=true
  const gateway=createServer(async(req,res)=>{
   const url=new URL(req.url!,host(ports.gateway)),path=decodeURIComponent(url.pathname)
   const send=(status:number,data:unknown)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
@@ -68,6 +68,7 @@ test('15 photo uploads, async workers, recovery, consent and signed collection v
     res.end(objects.get(key));return
    }
    if(req.method==='DELETE'){
+    if(cleanupUnavailable){send(503,{});return}
     for(const key of JSON.parse(bytes.toString()).prefixes)objects.delete(suffix+'/'+key)
     send(200,[]);return
    }
@@ -139,6 +140,9 @@ test('15 photo uploads, async workers, recovery, consent and signed collection v
   assert.equal((await api('generation/status?jobId='+jobs[1].jobId,{},t)).status,404)
   for(let i=0;i<5;i++)await Promise.all([worker(),worker(),worker()])
   assert.equal(calls,15)
+  assert.ok([...objects.keys()].some(path=>path.startsWith('originals/')))
+  cleanupUnavailable=false
+  for(let i=0;i<3;i++)await worker()
   for(const [i,p] of players.entries()){
    const s=schemas.status.parse((await api('generation/status?jobId='+jobs[i].jobId,{},p.sessionToken)).data)
    assert.equal(s.status,'SUCCEEDED');assert.equal(s.card?.id,jobs[i].jobId);assert.equal(s.generationCount,1)

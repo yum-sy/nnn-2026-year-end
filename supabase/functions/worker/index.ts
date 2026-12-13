@@ -1,11 +1,13 @@
 import {db,env,value} from '../_shared/db.ts'
 import {editPortrait} from './portrait.ts'
-async function run(){
- const pending=await value(db.from('cleanup').select('*').limit(30))
- for(const item of pending??[]){
+async function cleanImages(){
+ const pending=await value(db.from('cleanup').select('*').limit(8))
+ await Promise.all((pending??[]).map(async item=>{
   const {error}=await db.storage.from(item.bucket).remove([item.path])
   if(!error)await value(db.from('cleanup').delete().eq('bucket',item.bucket).eq('path',item.path))
- }
+ }))
+}
+async function run(){
  const j=await value(db.rpc('claim_job'))
  if(!j?.id)return
  let err='STORAGE_FAILED'
@@ -33,5 +35,7 @@ async function run(){
 Deno.serve(async req=>{
  if(req.method!=='POST'||req.headers.get('authorization')!=='Bearer '+env('WORKER_SECRET'))return new Response(null,{status:403})
  await run()
+ // Failed deletions stay queued. A cleanup outage cannot stall a new job before admission.
+ await cleanImages()
  return new Response(null,{status:204})
 })
