@@ -89,9 +89,15 @@ Deno.serve(async req=>{
    if(!codec)throw Error('INTERNAL_ERROR')
    return new Uint8Array(await codec.arrayBuffer())
   })
-  await value(db.storage.from('originals').upload(src,bytes,{contentType:'image/jpeg'}))
-  const j=await value(db.rpc('reserve',{pid:p.id,rkey:f.idempotencyKey,jid:id,src,draft:draw(p.profile,id,f.imageMode),confirmed:f.replacementConfirmed==='true'}))
-  if(j.id!==id)await value(db.from('cleanup').upsert({bucket:'originals',path:src}))
+  const upload=await db.storage.from('originals').upload(src,bytes,{contentType:'image/jpeg'})
+  if(upload.error)throw Error('STORAGE_FAILED')
+  const {data:j,error}=await db.rpc('reserve',{pid:p.id,rkey:f.idempotencyKey,jid:id,src,draft:draw(p.profile,id,f.imageMode),confirmed:f.replacementConfirmed==='true'})
+  // Only discard a private upload after a definite rollback or a confirmed replay.
+  // The scheduled orphan sweep handles indeterminate transport failures.
+  if(error?.code==='P0001' || (!error && j.id!==id)){
+   await db.from('cleanup').upsert({bucket:'originals',path:src})
+  }
+  if(error)throw Error(error.message)
   return send(job(j),202)
  }catch(e){
   const msg=e instanceof Error?e.message:''

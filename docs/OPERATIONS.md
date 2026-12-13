@@ -18,3 +18,13 @@ update event_settings set enabled=false where id=1;
 
 ## 보관 및 삭제
 공개 철회는 해당 선수의 visible=false로 반영한다. 발급된 URL은 5분간 유효할 수 있다. 삭제 요청 시 해당 선수의 생성을 먼저 비활성화하고 대기/진행 중인 작업이 종결된 뒤 카드 경로를 cleanup에 넣고 같은 트랜잭션에서 card=null, visible=false를 설정한다. 성공 횟수는 유지된다. 최종 보관 기간은 팀장이 정한다. 행사 종료 후 enabled=false로 설정하고 활성 작업과 cleanup 잔량을 확인한다. 영구 폐기 시 private 버킷 객체를 Storage API로 제거한 뒤 관련 DB 레코드를 삭제한다. 다운로드된 파일은 회수할 수 없다.
+
+## 로컬 HTTP 리허설
+PostgREST 실행 파일을 PATH에 두거나 POSTGREST_BIN에 경로를 지정한다. npm ci 후 아래 명령을 실행한다.
+
+```sh
+npx deno cache --config supabase/functions/deno.json supabase/functions/{api,worker}/index.ts
+npm run test:http
+```
+
+검사는 임시 PostgreSQL, PostgREST와 두 실제 Edge 핸들러를 로컬에서 실행한다. Storage 및 이미지 공급자는 로컬 HTTP 모의 서버를 사용한다. 15인 동시 업로드, 재접속, 작업 상태, 공개 동의, 서명 URL 응답 구조, 원본 대체, 성공 후 이전 이미지 접근 종료 및 임시 원본 정리를 검증한다. 실제 카드 생성과 저장소 URL의 만료·CORS는 운영 계정 리허설이 별도로 필요하다. 29161~29165 포트를 테스트 동안 사용한다.
