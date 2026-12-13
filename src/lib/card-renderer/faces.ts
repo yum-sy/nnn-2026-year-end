@@ -4,7 +4,7 @@ import { drawCondition, drawEffect, PHOTO_H } from './effects';
 import { drawFrameBase, drawFrameOrnaments, drawStaticFoil, framePath } from './frames';
 import { drawIcon } from './icons';
 import { CONDITIONS, FRAMES, type ConditionSpec } from './theme';
-import { type Ctx, FONT_EN, FONT_KO, H, W, fitFont, hash, linear, paragraph, poly, radial, rgba, rr, spaced, spacedWidth } from './util';
+import { type Ctx, FONT_EN, FONT_KO, H, W, fitFont, fitLine, hash, linear, paragraph, poly, radial, rgba, rr, spaced, spacedWidth } from './util';
 
 const en = (w: number | string) => (s: number) => `${w} ${s}px ${FONT_EN}`;
 const ko = (w: number) => (s: number) => `${w} ${s}px ${FONT_KO}`;
@@ -78,8 +78,7 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, lo
   const ns = fitFont(ctx, p.nameKo, ko(900), 102, R - L - numW, 0, 40);
   ctx.font = ko(900)(ns);
   shadow(ctx); ctx.fillStyle = linear(ctx, 0, 1250, 0, 1340, ['#ffffff', '#ffffff', c.soft]); ctx.fillText(p.nameKo, L - 4, 1334); noShadow(ctx);
-  const nick = p.nickname.toUpperCase();
-  const ks = fitFont(ctx, nick, en(600), 40, R - L - 10, 7, 20);
+  const [ks, nick] = fitLine(ctx, p.nickname.toUpperCase(), en(600), 40, R - L - 10, 7, 24);
   ctx.font = en(600)(ks); ctx.fillStyle = f.secondary; spaced(ctx, nick, L, 1390, 7 * (ks / 40));
 
   // 대표 능력치 6개
@@ -103,8 +102,8 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, lo
     ctx.beginPath(); ctx.arc(x + 39, y + h / 2, 27, 0, Math.PI * 2);
     ctx.fillStyle = linear(ctx, x + 12, y, x + 66, y + h, [c.metal[2], c.metal[1], c.metal[0]]); ctx.fill();
     drawIcon(ctx, sk.icon, x + 39, y + h / 2, 34, c.ink, sk.kind);
-    const s = fitFont(ctx, sk.name, en(700), 36, w - 96, 2, 18);
-    ctx.font = en(700)(s); ctx.fillStyle = '#fff'; spaced(ctx, sk.name, x + 80, y + h / 2 + s * 0.34, 2 * (s / 36));
+    const [s, skName] = fitLine(ctx, sk.name, en(700), 36, w - 96, 2, 22);
+    ctx.font = en(700)(s); ctx.fillStyle = '#fff'; spaced(ctx, skName, x + 80, y + h / 2 + s * 0.34, 2 * (s / 36));
   });
 
   // 시즌·한정판·고유번호
@@ -141,16 +140,17 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   ctx.fillStyle = metalV(ctx, c, 120, 204); ctx.fillText('99', R + 6, 204);
   ctx.textAlign = 'left';
   ctx.font = en(700)(22); ctx.fillStyle = c.soft; spaced(ctx, 'OVR · LEGENDARY', R, 236, 4, 'right');
+  const sideW = spacedWidth(ctx, 'OVR · LEGENDARY', 4) + 28; // 오른쪽 OVR 블록 폭: 별명·메타 줄이 침범하지 않게 한다
   pill(ctx, c, CONDITION_LABEL[card.condition], R, 250, 38, 'right');
   const hx = L + 176, hw = R - 190 - hx;
   const ns = fitFont(ctx, p.nameKo, ko(900), 70, hw, 0, 34);
   ctx.font = ko(900)(ns); ctx.fillStyle = '#fff'; ctx.fillText(p.nameKo, hx, 186);
-  const nick = p.nickname.toUpperCase();
-  const ks = fitFont(ctx, nick, en(600), 34, hw, 5, 18);
+  const subW = R - sideW - hx;
+  const [ks, nick] = fitLine(ctx, p.nickname.toUpperCase(), en(600), 34, subW, 5, 22);
   ctx.font = en(600)(ks); ctx.fillStyle = f.secondary; spaced(ctx, nick, hx, 232, 5 * (ks / 34));
   const meta = [p.positions.join(' / '), p.nameEn, p.jerseyNumber ? `#${p.jerseyNumber}` : null].filter(Boolean).join('  •  ');
-  const ms = fitFont(ctx, meta, en(600), 28, hw, 2, 16);
-  ctx.font = en(600)(ms); ctx.fillStyle = 'rgba(255,255,255,.78)'; spaced(ctx, meta, hx, 274, 2);
+  const [ms, metaText] = fitLine(ctx, meta, en(600), 28, subW, 2, 20);
+  ctx.font = en(600)(ms); ctx.fillStyle = 'rgba(255,255,255,.78)'; spaced(ctx, metaText, hx, 274, 2 * (ms / 28));
   rule(306);
 
   // 선수 소개
@@ -186,10 +186,10 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
     rr(ctx, sx, y, w, 180, 14); ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.fill(); ctx.strokeStyle = rgba(f.primary, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
     ctx.beginPath(); ctx.arc(sx + 46, y + 48, 30, 0, Math.PI * 2); ctx.fillStyle = linear(ctx, sx + 16, y + 18, sx + 76, y + 78, [c.metal[2], c.metal[1], c.metal[0]]); ctx.fill();
     drawIcon(ctx, sk.icon, sx + 46, y + 48, 38, c.ink, sk.kind);
-    const s = fitFont(ctx, sk.name, en(700), 36, w - 110, 1.5, 20);
-    ctx.font = en(700)(s); ctx.fillStyle = '#fff'; spaced(ctx, sk.name, sx + 92, y + 46, 1.5);
-    const es = fitFont(ctx, sk.effect, en(600), 26, w - 110, 0, 16);
-    ctx.font = en(600)(es); ctx.fillStyle = f.secondary; ctx.fillText(sk.effect, sx + 92, y + 78);
+    const [s, skName] = fitLine(ctx, sk.name, en(700), 36, w - 110, 1.5, 22);
+    ctx.font = en(700)(s); ctx.fillStyle = '#fff'; spaced(ctx, skName, sx + 92, y + 46, 1.5 * (s / 36));
+    const [es, fxText] = fitLine(ctx, sk.effect, en(600), 26, w - 110, 0, 18);
+    ctx.font = en(600)(es); ctx.fillStyle = f.secondary; ctx.fillText(fxText, sx + 92, y + 78);
     ctx.fillStyle = 'rgba(255,255,255,.86)';
     paragraph(ctx, sk.description, sx + 22, y + 100, w - 44, 70, ko(400), 24, 1.42, 17);
   });

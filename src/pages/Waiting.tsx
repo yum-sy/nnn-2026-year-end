@@ -68,7 +68,7 @@ export default function Waiting({ token, job: initial, hasCard, onDone, onRetry,
         <div className="wait-core">
           <div className="en-title danger">GENERATION FAILED</div>
           <p className="wait-ko">{errorMessage(new ApiError(job.errorCode ?? 'IMAGE_GENERATION_FAILED'))}</p>
-          <p className="fine">{hasCard ? '기존 카드는 그대로 유지되며, ' : ''}실패한 요청은 생성 횟수에 포함되지 않습니다.</p>
+          <p className="fine">{hasCard ? '기존 카드는 그대로 유지됩니다. ' : ''}다시 시도하면 원본 사진으로 만드는 방법도 선택할 수 있습니다.</p>
           <div className="stack">
             <button className="btn btn-primary" onClick={onRetry}>다시 시도</button>
             {hasCard && <button className="btn" onClick={onViewCard}>내 카드 보기</button>}

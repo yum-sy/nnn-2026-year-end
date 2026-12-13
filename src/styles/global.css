@@ -9,7 +9,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body, #root { height: 100%; margin: 0; }
 html { background: var(--bg); color: var(--white); -webkit-text-size-adjust: 100%; }
-body { font-family: var(--font-ko); font-size: 16px; line-height: 1.5; overflow-x: hidden; overscroll-behavior-y: none; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-ko); font-size: 16px; line-height: 1.5; overflow-x: hidden; word-break: keep-all; overflow-wrap: anywhere; overscroll-behavior-y: none; -webkit-font-smoothing: antialiased; }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 .card-canvas canvas { display: block; width: 100%; height: auto; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; padding: 20px; }
@@ -231,7 +231,7 @@ input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-ca
 .col-head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; }
 .col-count { font: 700 clamp(22px, 6.4vw, 34px) var(--font-en); letter-spacing: 0.14em; color: var(--silver); }
 .col-count b { font-size: 1.5em; background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.col-count.is-complete { font-size: clamp(28px, 8.4vw, 50px); font-weight: 800; background: var(--metal); background-size: 200% 200%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 3s linear infinite; }
+.col-count.is-complete { font-size: clamp(22px, 7vw, 46px); letter-spacing: 0.08em; white-space: nowrap; font-weight: 800; background: var(--metal); background-size: 200% 200%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 3s linear infinite; }
 @keyframes shimmer { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
 .col-sub { margin: 0; font-size: 13px; letter-spacing: 0.12em; color: var(--gold-light); }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

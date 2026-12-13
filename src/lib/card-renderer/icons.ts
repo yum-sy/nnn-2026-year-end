@@ -1,4 +1,4 @@
-import type { Ctx } from './util';
+import type { Ctx } from './util.ts';
 
 // 24x24 뷰박스 기준의 자체 제작 아이콘 패스
 const PATHS: Record<string, string> = {

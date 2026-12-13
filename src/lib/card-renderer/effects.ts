@@ -163,18 +163,22 @@ const FX: Record<EffectId, (ctx: Ctx, r: R) => void> = {
     const cx = W / 2, cy = 430;
     ctx.fillStyle = radial(ctx, cx, cy, 760, [[0, 'rgba(255,245,200,0)'], [0.42, 'rgba(255,240,190,0)'], [0.6, 'rgba(255,232,160,.16)'], [1, 'rgba(255,220,130,0)']]);
     ctx.fillRect(0, 0, W, PHOTO_H);
-    for (let i = 0; i < 44; i++) {
-      const a = (i / 44) * Math.PI * 2 + r() * 0.06, r0 = 400 + r() * 50, r1 = 640 + r() * 420, wd = 0.012 + r() * 0.022;
-      poly(ctx, [[cx + Math.cos(a - wd) * r0, cy + Math.sin(a - wd) * r0], [cx + Math.cos(a) * r1, cy + Math.sin(a) * r1], [cx + Math.cos(a + wd) * r0, cy + Math.sin(a + wd) * r0]]);
-      ctx.fillStyle = linear(ctx, cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, ['rgba(255,244,205,.42)', 'rgba(255,225,150,0)']);
+    // 후광: 가는 광선이 원 밖으로 퍼지며, 안쪽 끝은 서서히 나타나 얼굴 주변에 딱딱한 원반 경계가 생기지 않게 한다
+    for (let i = 0; i < 56; i++) {
+      const a = (i / 56) * Math.PI * 2 + r() * 0.05, r0 = 380 + r() * 40, r1 = 620 + r() * 460, wd = 0.005 + r() * 0.012;
+      poly(ctx, [[cx + Math.cos(a - wd) * r0, cy + Math.sin(a - wd) * r0], [cx + Math.cos(a - wd * 0.3) * r1, cy + Math.sin(a - wd * 0.3) * r1], [cx + Math.cos(a + wd * 0.3) * r1, cy + Math.sin(a + wd * 0.3) * r1], [cx + Math.cos(a + wd) * r0, cy + Math.sin(a + wd) * r0]]);
+      ctx.fillStyle = linear(ctx, cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, ['rgba(255,244,205,0)', 'rgba(255,244,205,.36)', 'rgba(255,238,190,.2)', 'rgba(255,232,170,.1)', 'rgba(255,228,160,.04)', 'rgba(255,225,150,0)']);
       ctx.fill();
     }
-    ctx.beginPath(); ctx.arc(cx, cy, 400, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,240,200,.55)'; ctx.lineWidth = 4; ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 30; ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 26;
+    ctx.beginPath(); ctx.arc(cx, cy, 404, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,240,200,.4)'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 436, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,240,200,.16)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.shadowBlur = 0;
     for (let i = 0; i < 26; i++) { const [x, y] = edgePoint(r); sparkle(ctx, x, y, 8 + r() * 18, '#fff3c9'); }
   },
   COSMIC(ctx, r) {
     const cols = ['rgba(150,90,255,', 'rgba(60,160,255,', 'rgba(255,90,200,', 'rgba(70,240,220,'];
-    for (let i = 0; i < 9; i++) { const [x, y] = edgePoint(r), rad = 240 + r() * 300, c = cols[i % 4]; ctx.fillStyle = radial(ctx, x, y, rad, [[0, c + '.42)'], [1, c + '0)']]); ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+    for (let i = 0; i < 8; i++) { const [x, y] = edgePoint(r), rad = 220 + r() * 260, c = cols[i % 4]; ctx.fillStyle = radial(ctx, x, y, rad, [[0, c + '.24)'], [1, c + '0)']]); ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
     for (let i = 0; i < 150; i++) { const [x, y] = edgePoint(r); ctx.fillStyle = `rgba(255,255,255,${0.4 + r() * 0.6})`; ctx.fillRect(x, y, 1.5 + r() * 3, 1.5 + r() * 3); }
     for (let i = 0; i < 14; i++) { const [x, y] = edgePoint(r); sparkle(ctx, x, y, 10 + r() * 24, ['#fff', '#c9b6ff', '#9fe3ff', '#ffb8ec'][i % 4]); }
     ctx.save(); ctx.translate(W / 2, 600); ctx.rotate(-0.42);

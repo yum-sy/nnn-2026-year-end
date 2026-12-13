@@ -77,6 +77,19 @@ export function fitFont(ctx: Ctx, text: string, font: (size: number) => string, 
 }
 
 /** 한글 포함 줄바꿈: 단어 단위 우선, 넘치면 글자 단위 */
+/** fitFont 후에도 넘치면(최소 크기 도달) 말줄임표로 자른다. 긴 별명·스킬명이 옆 요소를 침범하지 않게 한다. */
+export function fitLine(ctx: Ctx, text: string, font: (size: number) => string, size: number, maxW: number, spacing = 0, min = 14): [number, string] {
+  const s = fitFont(ctx, text, font, size, maxW, spacing, min);
+  const sp = spacing * (s / size);
+  const width = (t: string) => (sp ? spacedWidth(ctx, t, sp) : ctx.measureText(t).width);
+  let t = text;
+  if (width(t) > maxW) {
+    while (t.length > 1 && width(t.trimEnd() + '…') > maxW) t = t.slice(0, -1);
+    t = t.trimEnd() + '…';
+  }
+  return [s, t];
+}
+
 export function wrap(ctx: Ctx, text: string, maxW: number): string[] {
   const lines: string[] = [];
   for (const para of text.split('\n')) {

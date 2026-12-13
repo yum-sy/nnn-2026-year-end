@@ -1,7 +1,7 @@
 /** 서버 응답(shared/schemas.ts 기준) → 프런트 뷰 모델 변환 */
 import type { CollectionResponse, GeneratedCard, StatusResponse, VerifyResponse } from '../../../shared/types.ts';
-import type { ApiErrorCode, Card, Collection, DetailStatKey, Job, Session } from '../../model';
-import { MAIN_STATS } from '../../model';
+import type { ApiErrorCode, Card, Collection, DetailStatKey, Job, Session } from '../../model.ts';
+import { MAIN_STATS } from '../../model.ts';
 
 /** GET /player/card 응답 (verified 에서 토큰·이름을 뺀 형태) */
 export type PlayerStateWire = Omit<VerifyResponse, 'playerId' | 'displayName' | 'sessionToken'>;
