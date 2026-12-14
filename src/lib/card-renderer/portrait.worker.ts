@@ -47,7 +47,8 @@ self.onmessage = async ({ data }: MessageEvent<{ image: ImageBitmap; root: strin
       const extra = edgeCloth > mw*0.20 && faceEnd>faceStart
         ? Math.max(0,Math.ceil(faceEnd + (faceEnd-faceStart)*1.7 - mh)) : 0;
       const maskH = mh + extra, canvasH = Math.round(h*maskH/mh);
-      const out = new OffscreenCanvas(w,canvasH), ctx = out.getContext('2d')!;
+      const portraitH = Math.max(canvasH,Math.ceil((faceEnd+Math.max(0,faceEnd-faceStart)*4)*h/mh));
+      const out = new OffscreenCanvas(w,portraitH), ctx = out.getContext('2d')!;
       ctx.drawImage(image,0,0,w,h);
       const matte = new OffscreenCanvas(mw, maskH), clothes = new OffscreenCanvas(mw, maskH);
       const mc = matte.getContext('2d')!, cc = clothes.getContext('2d')!;
@@ -73,6 +74,7 @@ self.onmessage = async ({ data }: MessageEvent<{ image: ImageBitmap; root: strin
       }
       if (extra) bottom=maskH-1;
       mc.putImageData(person, 0, 0); cc.putImageData(kit, 0, 0);
+      let numberBaseline = 0;
       if (bottom > top) {
         const faceHeight = faceBottom - faceTop;
         const torsoTop = faceHeight > 0 ? Math.max(top, faceBottom - faceHeight * 0.12) : top;
@@ -90,7 +92,8 @@ self.onmessage = async ({ data }: MessageEvent<{ image: ImageBitmap; root: strin
         const kitWidth = faceSize ? Math.max(faceSize*2.3, Math.min(width*1.34,faceSize*3.5)) : width*1.34;
         const kitHeight = Math.max(height*1.25,kitWidth*1.05);
         const shoulder = Math.max(top*h/mh, y-faceSize*0.20);
-        const jersey = new OffscreenCanvas(w,canvasH), cloth = jersey.getContext('2d')!;
+        numberBaseline = shoulder + kitHeight*286/560;
+        const jersey = new OffscreenCanvas(w,portraitH), cloth = jersey.getContext('2d')!;
         const pixels=ctx.getImageData(0,0,w,h).data;
         const skin=[0,0,0]; let samples=0;
         for(let my=faceStart;my<=faceEnd;my+=3) for(let mx=0;mx<mw;mx+=3) {
@@ -112,9 +115,11 @@ self.onmessage = async ({ data }: MessageEvent<{ image: ImageBitmap; root: strin
       if (faceCount && faceEnd-faceStart > mh*0.07) {
         framed = new OffscreenCanvas(960,1000);
         const frame = framed.getContext('2d')!;
-        const factor = Math.min(2.5, 335 / ((faceEnd-faceStart)*h/mh));
+        const faceY = faceStart*h/mh;
+        const fitPrint = numberBaseline > faceY ? (790-145)/(numberBaseline-faceY) : Infinity;
+        const factor = Math.min(2.5, 335 / ((faceEnd-faceStart)*h/mh), fitPrint);
         const center = faceX/faceCount*w/mw;
-        frame.drawImage(out,480-center*factor,145-faceStart*h/mh*factor,w*factor,canvasH*factor);
+        frame.drawImage(out,480-center*factor,145-faceStart*h/mh*factor,w*factor,portraitH*factor);
       }
       const output = framed.transferToImageBitmap();
       self.postMessage({ output }, { transfer: [output] });

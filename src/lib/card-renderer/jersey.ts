@@ -57,8 +57,8 @@ export function drawJersey(ctx: OffscreenCanvasRenderingContext2D, cx: number, s
   let position=0;
   Array.from(team).forEach((letter,i)=>{
     const t=(position+advances[i]/2)/total*2-1;
-    ctx.save();ctx.translate(262+t*119,151+21*t*t);ctx.rotate(Math.atan(42*t/119));
-    ctx.scale(238/total,1.28);ctx.fillText(letter,0,0);ctx.restore();position+=advances[i];
+    ctx.save();ctx.translate(262+t*109,151+21*t*t);ctx.rotate(Math.atan(42*t/109));
+    ctx.scale(218/total,1.28);ctx.fillText(letter,0,0);ctx.restore();position+=advances[i];
   });
   ctx.font='bold 120px sans-serif';ctx.save();ctx.translate(262,286);ctx.scale(.79,1);
   ctx.fillText(number,0,0);ctx.restore();
