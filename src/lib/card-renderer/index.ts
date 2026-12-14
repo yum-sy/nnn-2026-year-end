@@ -71,9 +71,11 @@ export async function renderCard(card: Card, side: Side, scale = 1): Promise<HTM
   // 화보를 못 불러왔으면(서명 URL 만료 등) 표시해 두고 호출 측이 재조회하게 한다
   canvas.dataset.portrait = side === 'front' && !img ? 'missing' : 'ok';
   if (side === 'front') {
-    const subject = img && card.imageMode === 'ORIGINAL'
-      ? await (await import('./portrait')).uniformPortrait(card.id, img, card.player.jerseyNumber ?? '', (hash(card.id) & 1) === 1)
-      : null;
+    // 두 방식 모두 인물을 오려 카드 배경·이펙트 위에 올린다 (AI 화보는 유니폼을 그대로 두고 오리기만 한다)
+    const portrait = img ? await import('./portrait') : null;
+    const subject = !img || !portrait ? null : card.imageMode === 'ORIGINAL'
+      ? await portrait.uniformPortrait(card.id, img, card.player.jerseyNumber ?? '', (hash(card.id) & 1) === 1)
+      : await portrait.cutoutPortrait(card.id, img);
     drawFront(ctx, card, subject ?? img, logo, scale);
   }
   else drawBack(ctx, card, logo);

@@ -22,8 +22,58 @@ function bitmap(path:string, root:string) {
 }
 function surface(w:number,h:number) { return new OffscreenCanvas(w,h).getContext('2d',{willReadFrequently:true})!; }
 const jaw = [234,93,132,58,172,136,150,149,176,148,152,377,400,378,379,365,397,288,361,323,454];
-self.onmessage = async ({data}:MessageEvent<{image:ImageBitmap;root:string;number:string;white:boolean}>)=>{
+/**
+ * AI 화보용: 인물만 오려 사진 영역(1200×1250)에 다시 배치한다.
+ * 화보의 배경을 버리고 카드 배경·이펙트 위에 인물을 올리기 위한 것. 유니폼은 건드리지 않는다.
+ * 인물을 조금 줄이고 머리 위에 여백을 둬, 가슴 인쇄가 아래 정보 패널에 가리지 않게 한다.
+ */
+async function cutout(image: ImageBitmap, root: string) {
+  models ??= loadModels(root);
+  const [segmenter] = await models;
+  const ratio = Math.min(1, 1200 / Math.max(image.width, image.height));
+  const w = Math.round(image.width * ratio), h = Math.round(image.height * ratio);
+  const person = surface(w, h); person.drawImage(image, 0, 0, w, h);
+  const segmented = segmenter.segment(person.canvas);
+  let top = h, left = w, right = 0;
+  try {
+    const mask = segmented.categoryMask!, mw = mask.width, mh = mask.height;
+    const matte = surface(mw, mh), pixels = matte.createImageData(mw, mh), labels = mask.getAsUint8Array();
+    let count = 0, face = 0;
+    for (let i = 0; i < labels.length; i++) if (labels[i] !== 0) {
+      pixels.data[i * 4 + 3] = 255; count++; if (labels[i] === 3) face++;
+      const x = i % mw, y = (i - x) / mw;
+      if (y < top) top = y; if (x < left) left = x; if (x > right) right = x;
+    }
+    // 인물을 제대로 못 찾았으면(얼굴이 없거나 너무 작으면) 오리지 않는다. 호출 측이 원래 화보를 그대로 쓴다
+    if (count < labels.length * 0.12 || face < labels.length * 0.015) throw Error('No person');
+    top = top * h / mh; left = left * w / mw; right = (right + 1) * w / mw;
+    matte.putImageData(pixels, 0, 0);
+    // 256px 마스크를 키우면 가장자리가 계단처럼 보이므로 부드럽게 흐려서 쓴다
+    const soft = surface(w, h); soft.filter = `blur(${Math.max(1.5, w / 400)}px)`; soft.drawImage(matte.canvas, 0, 0, w, h);
+    person.globalCompositeOperation = 'destination-in'; person.drawImage(soft.canvas, 0, 0);
+  } finally { segmented.close(); }
+  const W = 1200, H = 1250, k = 0.9 * W / w; // 폭을 꽉 채우는 크기의 90%
+  const frame = surface(W, H);
+  const dx = Math.min(Math.max(W / 2 - ((left + right) / 2) * k, 0), W - w * k); // 인물 중심을 가운데로, 화보가 사진 영역을 벗어나지 않는 범위에서
+  const dy = 56 - top * k;
+  frame.drawImage(person.canvas, dx, dy, w * k, h * k);
+  // 화보 좌우 끝에서 잘린 팔·어깨가 직선으로 보이지 않게 양옆을 흐리게 지운다
+  frame.globalCompositeOperation = 'destination-in';
+  const fade = frame.createLinearGradient(0, 0, W, 0), edge = 70 / W, x0 = Math.max(0, dx) / W, x1 = Math.min(W, dx + w * k) / W;
+  fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(Math.min(0.49, x0), 'rgba(0,0,0,0)'); fade.addColorStop(Math.min(0.5, x0 + edge), '#000');
+  fade.addColorStop(Math.max(0.5, x1 - edge), '#000'); fade.addColorStop(Math.max(0.51, x1), 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+  frame.fillStyle = fade; frame.fillRect(0, 0, W, H);
+  return frame.canvas.transferToImageBitmap();
+}
+
+self.onmessage = async ({data}:MessageEvent<{image:ImageBitmap;root:string;number:string;white:boolean;cutout?:boolean}>)=>{
   const {image,root,number,white}=data;
+  if (data.cutout) {
+    try { const output = await cutout(image, root); self.postMessage({output},{transfer:[output]}); }
+    catch { self.postMessage({output:null}); }
+    finally { image.close(); }
+    return;
+  }
   try {
     models ??= loadModels(root);
     const [[segmenter,landmarker],body,material,logo]=await Promise.all([models,bitmap(bodyAsset,root),bitmap(materialAsset,root),bitmap(white?darkLogo:lightLogo,root)]);
