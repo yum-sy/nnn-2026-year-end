@@ -6,6 +6,7 @@ import { Logo, Modal, Toast } from '../components/ui';
 import { api, errorMessage } from '../features/api/client';
 import { markAskedPublic, wasAskedPublic } from '../features/session';
 import { useCardFit } from '../lib/hooks';
+import { setTilt, tiltSupported, useTiltEnabled } from '../lib/tilt';
 
 interface Props {
   session: Session;
@@ -26,6 +27,11 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
   const [stage, size] = useCardFit<HTMLDivElement>();
   const left = session.generationsMax - session.generationsUsed;
   const isPublic = session.isPublic;
+  const tiltOn = useTiltEnabled();
+  const toggleTilt = async () => {
+    const on = await setTilt(!tiltOn);
+    if (!tiltOn && !on) notify('이 기기에서는 기울기 효과를 사용할 수 없습니다. 터치로 카드를 기울여 보세요.');
+  };
   // 화보 로드 실패 시 최신 서명 URL을 다시 받는다 (무한 반복 방지: 카드당 2회)
   const retries = useRef({ id: '', n: 0 });
   const imageError = () => {
@@ -106,6 +112,12 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
             <span><b>팀 컬렉션 공개</b><small>{isPublic ? '현재 공개 중' : '현재 비공개'}</small></span>
             <span className={`switch ${isPublic ? 'is-on' : ''}`} role="switch" aria-checked={isPublic} />
           </button>
+          {tiltSupported() && (
+            <button className="btn btn-list" onClick={toggleTilt}>
+              <span><b>기울기 효과</b><small>기기를 기울이면 홀로그램이 움직입니다</small></span>
+              <span className={`switch ${tiltOn ? 'is-on' : ''}`} role="switch" aria-checked={tiltOn} />
+            </button>
+          )}
           <button className="btn btn-list" onClick={onLogout}><span><b>다른 이름으로 접속</b></span></button>
           <button className="btn btn-ghost" onClick={() => setSheet(null)}>닫기</button>
         </div>

@@ -7,6 +7,7 @@ import { Modal, Pack, Spinner, Toast } from '../components/ui';
 import { api, errorMessage } from '../features/api/client';
 import { Particles } from '../lib/animations/Particles';
 import { CARD_H, CARD_W, loadImage, renderCard } from '../lib/card-renderer';
+import { assertPortrait, withFreshPortrait } from '../lib/download';
 import { useCardFit } from '../lib/hooks';
 import logoGold from '../assets/logo-gold.png';
 
@@ -32,6 +33,7 @@ async function collectionBlob(col: Col): Promise<Blob> {
     const x = pad + (i % cols) * (cw + gap), y = head + Math.floor(i / cols) * (ch + gap);
     if (slot.card) {
       const c = await renderCard(slot.card, 'front', s);
+      try { assertPortrait(c); } catch (e) { out.width = out.height = 0; throw e; }
       ctx.drawImage(c, x, y); c.width = c.height = 0;
     } else {
       ctx.fillStyle = '#12141B'; ctx.strokeStyle = 'rgba(212,175,55,.35)'; ctx.lineWidth = 3;
@@ -112,7 +114,7 @@ export default function Collection({ session, onSession, onBack }: Props) {
                   <span className={`switch ${minePublic ? 'is-on' : ''}`} role="switch" aria-checked={minePublic} />
                 </button>
               )}
-              <button className="btn" disabled={!!busy || col.unlocked === 0} onClick={() => run('col', 'NNN2026_TEAM_COLLECTION.png', () => collectionBlob(col))}>
+              <button className="btn" disabled={!!busy || col.unlocked === 0} onClick={() => run('col', 'NNN2026_TEAM_COLLECTION.png', () => withFreshPortrait(col, collectionBlob, async () => { const fresh = await api.getCollection(); setCol(fresh); return fresh; }))}>
                 {busy ? <><Spinner /> 이미지 생성 중…</> : '컬렉션 이미지 저장'}
               </button>
             </div>
