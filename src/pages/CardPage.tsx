@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Card, Session } from '../model';
+import type { Session } from '../model';
 import { HoloCard } from '../components/HoloCard';
 import { SaveSheet } from '../components/SaveSheet';
 import { Logo, Modal, Toast } from '../components/ui';
@@ -16,11 +16,9 @@ interface Props {
   onCollection: () => void;
   onLogout: () => void;
   onImageError: () => void;
-  /** 최신 서명 URL이 담긴 카드를 다시 받는다 (저장 직전 화보 만료 대응) */
-  onRefreshCard: () => Promise<Card | null>;
 }
 
-export default function CardPage({ session, onSession, onRegenerate, onReplay, onCollection, onLogout, onImageError, onRefreshCard }: Props) {
+export default function CardPage({ session, onSession, onRegenerate, onReplay, onCollection, onLogout, onImageError }: Props) {
   const card = session.card!;
   const [flipped, setFlipped] = useState(false);
   const [focus, setFocus] = useState(false);
@@ -60,6 +58,11 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
     } catch (e) { notify(errorMessage(e)); }
   };
 
+  const refreshPortrait = async () => {
+    const fresh = await api.getSession(session.token, session.playerName);
+    return fresh.card?.id === card.id ? fresh.card : null;
+  };
+
   const toggleFocus = () => {
     const next = !focus;
     setFocus(next);
@@ -96,7 +99,7 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
         {!focus && <button className="act" onClick={() => setSheet('more')}><i aria-hidden="true">⋯</i><span>더보기</span></button>}
       </nav>
 
-      <SaveSheet card={card} open={sheet === 'save'} onClose={() => setSheet(null)} notify={notify} refresh={onRefreshCard} />
+      <SaveSheet card={card} refresh={refreshPortrait} open={sheet === 'save'} onClose={() => setSheet(null)} notify={notify} />
 
       <Modal open={sheet === 'more'} onClose={() => setSheet(null)} label="더보기">
         <h2 className="modal-title">{card.player.nameKo}</h2>

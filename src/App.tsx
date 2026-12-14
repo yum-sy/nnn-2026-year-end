@@ -142,7 +142,6 @@ export default function App() {
       <CardPage
         session={session} onSession={setSession} onRegenerate={() => setScreen('photo')} onReplay={() => setScreen('reveal')}
         onCollection={() => { setFrom('card'); setScreen('collection'); }} onLogout={logout} onImageError={refreshSession}
-        onRefreshCard={async () => (await refreshSession())?.card ?? null}
       />
     );
     case 'collection': return <Collection session={session} onSession={setSession} onBack={() => setScreen(from === 'card' && session?.card ? 'card' : 'landing')} />;
