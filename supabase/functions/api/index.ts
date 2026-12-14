@@ -9,11 +9,11 @@ const codes:Record<string,number>={INVALID_REQUEST:400,PLAYER_NOT_FOUND:404,PLAY
 const problem=(code:string)=>({errorCode:code,message:code,retryable:['RATE_LIMITED','STORAGE_FAILED','INTERNAL_ERROR'].includes(code)})
 const stage:Record<string,string>={QUEUED:'WAITING',PROCESSING:'GENERATING_IMAGE',SUCCEEDED:'FINALIZED',FAILED:'FAILED'}
 const job=(j:{id:string,status:string})=>({jobId:j.id,status:j.status,stage:stage[j.status]})
-async function imageModes(failures:number):Promise<Array<'AI'|'ORIGINAL'>>{
- const settings=await value(db.from('event_settings').select('enabled,calls,call_limit,failure_limit').eq('id',1).single())
+async function imageModes():Promise<Array<'AI'|'ORIGINAL'>>{
+ const settings=await value(db.from('event_settings').select('enabled,calls,call_limit').eq('id',1).single())
  if(!settings)throw Error('INTERNAL_ERROR')
  if(!settings.enabled)return []
- if(settings.calls>=settings.call_limit||failures>=settings.failure_limit)return ['ORIGINAL']
+ if(settings.calls>=settings.call_limit)return ['ORIGINAL']
  return ['AI','ORIGINAL']
 }
 async function limit(key:string,max:number){
@@ -72,7 +72,7 @@ Deno.serve(async req=>{
   if(!p.profile.enabled)throw Error('PLAYER_DISABLED')
   const counts={generationCount:p.count,remainingGenerations:3-p.count}
   if(verify||route==='GET /player/card'){
-   const [allowedImageModes,currentCard]=await Promise.all([imageModes(p.failures),publicCard(p.card)])
+   const [allowedImageModes,currentCard]=await Promise.all([imageModes(),publicCard(p.card)])
    return send({...counts,allowedImageModes,currentCard,collectionVisibility:p.visible,activeJobId:p.generation_jobs[0]?.id??null,...(verify?{playerId:p.id,displayName:p.profile.name,sessionToken:await issue(p.id,env('SESSION_SECRET'))}:{})})
   }
   if(route==='POST /player/visibility'){
@@ -91,7 +91,7 @@ Deno.serve(async req=>{
   const f=parsed.data
   const existing=await value(db.from('generation_jobs').select('id,status').eq('player',p.id).eq('request_key',f.idempotencyKey).maybeSingle())
   if(existing)return send(job(existing),202)
-  const allowedImageModes=await imageModes(p.failures)
+  const allowedImageModes=await imageModes()
   if(!allowedImageModes.length)throw Error('SERVICE_PAUSED')
   if(!allowedImageModes.includes(f.imageMode)){
    return send({...problem('RATE_LIMITED'),retryable:false,allowedImageModes},429)

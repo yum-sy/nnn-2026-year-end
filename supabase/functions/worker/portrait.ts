@@ -1,7 +1,7 @@
 const poses = [
- 'Front-facing media day portrait, arms relaxed.',
- 'Three-quarter stance holding a ball low beside the hip, face turned toward camera. Frame the relaxed free arm against the hip; crop the entire figure at one hip-level boundary, with no dangling fingers below the crop.',
- 'Three-quarter lateral dribble with the whole ball beside the outer mid-thigh on the upward bounce, balanced mid-low stance, knees bent about 45 degrees, feet one and a half shoulder widths apart, dribbling elbow softly bent. Average adult limb lengths and head-to-body proportions, waist-height camera; compose a tight head-to-knees portrait cropped just below the knees, with space below the ball.',
+ 'Front-facing media day portrait, arms relaxed outside torso. Frame head through hips.',
+ 'Three-quarter stance holding a ball low at the outside hip, below the number, face turned toward camera. Frame the relaxed free arm against the hip; crop the entire figure at one hip-level boundary, with no dangling fingers below the crop.',
+ 'Three-quarter lateral dribble with the whole ball beside the outer mid-thigh on the upward bounce, balanced mid-low stance, knees bent about 45 degrees, feet one and a half shoulder widths apart, dribbling elbow softly bent. Average adult limb lengths and head-to-body proportions, waist-height camera; compose a tight head-to-knees portrait cropped just below the knees, with space below the ball; both forearms stay beside the chest.',
 ]
 export function cardPortraitDirection(card: {id:string; jerseyNumber?:string|null; direction:Record<string,unknown>}) {
  // Two independent random bytes of the saved card UUID keep worker retries consistent.
@@ -9,7 +9,14 @@ export function cardPortraitDirection(card: {id:string; jerseyNumber?:string|nul
  return {...card.direction, uniformPreference:parseInt(bytes.slice(0,2),16)%2?'WHITE':'BLACK',
   pose:poses[parseInt(bytes.slice(2,4),16)%poses.length], jerseyNumber:card.jerseyNumber??''}
 }
-const prompt='Create a photorealistic basketball media-day portrait. Faithfully preserve the reference facial identity and hairstyle. Integrate face, jaw shadow, neck and arms with continuous natural skin tone, texture and studio lighting. Use the specified jersey color and pose. Brooklyn-inspired team jersey: bold arched NNN chest letters, centered specified jersey number, NNN basketball crest on viewer left shoulder, vertical red-white-blue NBA patch on viewer right shoulder. Contrast ink against jersey. Keep markings and face visible in a vertical composition framed for the specified pose. No card frame or overlays. Approved direction: '
+const prompt = [
+ 'Photoreal basketball media-day portrait. Preserve facial identity and hairstyle. Match the face, jaw, neck and arms in texture, lighting and skin tone.',
+ 'All poses wear the same sleeveless V-neck mesh uniform. BLACK means black fabric with white trim, lettering and number; WHITE means white fabric with black trim, lettering and number.',
+ 'Sew the small NNN basketball crest on the viewer-left upper chest near the shoulder, and the vertical red-white-blue NBA patch at the same height on viewer-right.',
+ 'Sew exactly three large, gently arched block letters NNN across the upper chest. Center the exact jerseyNumber in contrasting athletic digits on the middle chest below NNN, separated by clear fabric. Keep every digit fully visible.',
+ 'Use the selected pose and framing. Keep the head, both shoulder caps and full chest inside the central 80 percent of the width. Include the waistband below the number; leave clear space between lettering, arms and ball. No card overlays.',
+ 'Approved direction: ',
+].join(' ')
 
 type EditResult = {photo:Blob} | {retryAt:Date}
 
