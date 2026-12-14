@@ -112,7 +112,7 @@ input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-ca
   background: linear-gradient(105deg, #0e0b05 0%, #3a2c0b 22%, #12100a 40%, #5a430f 58%, #14110a 76%, #2b2109 100%); border-left: 2px solid #d4af37; border-right: 2px solid #d4af37; }
 .pack-body::before { content: ''; position: absolute; inset: 5%; border: 1px solid rgba(246, 230, 180, 0.4); }
 .pack-body img { width: 62%; position: relative; }
-.pack-title { font: 800 11cqw var(--font-en); letter-spacing: 0.16em; background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; position: relative; white-space: nowrap; }
+.pack-title { font: 800 10cqw var(--font-en); letter-spacing: 0.16em; background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; position: relative; white-space: nowrap; }
 .pack-sub { font: 600 4.6cqw var(--font-en); letter-spacing: 0.3em; color: var(--gold-light); opacity: 0.85; position: relative; white-space: nowrap; }
 .pack-sheen { position: absolute; inset: -20%; background: linear-gradient(110deg, transparent 40%, rgba(255, 246, 207, 0.35) 50%, transparent 60%); animation: sheen 3.6s ease-in-out infinite; }
 @keyframes sheen { 0%, 20% { transform: translateX(-70%); } 80%, 100% { transform: translateX(70%); } }
