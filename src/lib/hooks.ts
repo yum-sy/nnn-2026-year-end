@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 
 /** 컨테이너 안에서 2:3 비율을 유지하는 최대 카드 크기 */
 export function useCardFit<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
+  // 콜백 ref: 모달처럼 나중에 나타나는 컨테이너도 붙는 순간 측정한다
+  const [el, ref] = useState<T | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
-    const el = ref.current;
     if (!el) return;
     const measure = () => {
       const cw = el.clientWidth, ch = el.clientHeight;
@@ -25,7 +25,7 @@ export function useCardFit<T extends HTMLElement>() {
       window.removeEventListener('orientationchange', measure);
       window.visualViewport?.removeEventListener('resize', measure);
     };
-  }, []);
+  }, [el]);
   return [ref, size] as const;
 }
 
