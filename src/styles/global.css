@@ -112,7 +112,7 @@ input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-ca
   background: linear-gradient(105deg, #0e0b05 0%, #3a2c0b 22%, #12100a 40%, #5a430f 58%, #14110a 76%, #2b2109 100%); border-left: 2px solid #d4af37; border-right: 2px solid #d4af37; }
 .pack-body::before { content: ''; position: absolute; inset: 5%; border: 1px solid rgba(246, 230, 180, 0.4); }
 .pack-body img { width: 62%; position: relative; }
-.pack-title { font: 800 11cqw var(--font-en); letter-spacing: 0.16em; background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; position: relative; white-space: nowrap; }
+.pack-title { font: 800 10cqw var(--font-en); letter-spacing: 0.16em; background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; position: relative; white-space: nowrap; }
 .pack-sub { font: 600 4.6cqw var(--font-en); letter-spacing: 0.3em; color: var(--gold-light); opacity: 0.85; position: relative; white-space: nowrap; }
 .pack-sheen { position: absolute; inset: -20%; background: linear-gradient(110deg, transparent 40%, rgba(255, 246, 207, 0.35) 50%, transparent 60%); animation: sheen 3.6s ease-in-out infinite; }
 @keyframes sheen { 0%, 20% { transform: translateX(-70%); } 80%, 100% { transform: translateX(70%); } }
@@ -276,6 +276,8 @@ button.slot:active { transform: scale(0.96); }
 }
 .consent.is-alt { border-top: 1px solid var(--line); padding-top: 12px; color: var(--gold-light); }
 
+/* 사진 화면 버튼 줄: 좁은 폰에서도 한 줄에 들어가게 글자와 여백을 줄인다 (두 줄이 되면 낮은 화면에서 넘친다) */
+.photo .row .btn { flex: 1 1 auto; min-width: 0; padding-inline: clamp(6px, 2.4vw, 18px); font-size: clamp(12.5px, 3.75vw, 16px); white-space: nowrap; }
 .version-check { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 8px; font-size: 12px; color: var(--silver); }
 .version-check button { background: transparent; color: inherit; border: 0; padding: 6px; font: inherit; text-decoration: underline; cursor: pointer; }
 .version-check [role=status]:not(:empty) { flex-basis: 100%; text-align: center; }

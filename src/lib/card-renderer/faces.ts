@@ -11,13 +11,14 @@ const ko = (w: number) => (s: number) => `${w} ${s}px ${FONT_KO}`;
 const metalV = (ctx: Ctx, c: ConditionSpec, y0: number, y1: number) => linear(ctx, 0, y0, 0, y1, [c.metal[2], c.metal[1], c.metal[2], c.metal[1], c.metal[0]]);
 const metalH = (ctx: Ctx, c: ConditionSpec, x0: number, x1: number) => linear(ctx, x0, 0, x1, 0, [c.metal[0], c.metal[1], c.metal[2], c.metal[1], c.metal[0]]);
 
-function drawComparison(ctx: Ctx, card: Card, x: number, y: number, width: number) {
+/** 컴패리즌 선수: 작은 머리말 아래에 이름을 한 줄로 그린다. y는 머리말의 기준선. */
+function drawComparison(ctx: Ctx, card: Card, labelColor: string, x: number, y: number, width: number, labelSize: number, nameSize: number) {
   if (!card.player.comparisonPlayer) return;
-  const text = '컴페리즌 · ' + card.player.comparisonPlayer;
-  const [size, label] = fitLine(ctx, text, ko(700), 36, width, 0, 18);
-  ctx.font = ko(700)(size);
-  ctx.fillStyle = '#fff';
-  ctx.fillText(label, x, y);
+  ctx.font = ko(700)(labelSize); ctx.fillStyle = labelColor;
+  ctx.fillText('컴패리즌', x, y);
+  const [size, name] = fitLine(ctx, card.player.comparisonPlayer, ko(700), nameSize, width, 0, 20);
+  ctx.font = ko(700)(size); ctx.fillStyle = '#fff';
+  ctx.fillText(name, x, y + nameSize * 1.22);
 }
 
 function shadow(ctx: Ctx, blur = 12, color = 'rgba(0,0,0,.85)', oy = 3) { ctx.shadowColor = color; ctx.shadowBlur = blur; ctx.shadowOffsetY = oy; }
@@ -81,14 +82,12 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, lo
   if (num) {
     ctx.font = `italic 800 116px ${FONT_EN}`; ctx.textAlign = 'right';
     numW = ctx.measureText(num).width + 30;
-    shadow(ctx); ctx.fillStyle = metalV(ctx, c, 1250, 1340); ctx.fillText(num, R + 4, 1340); noShadow(ctx);
+    shadow(ctx); ctx.fillStyle = metalV(ctx, c, 1276, 1366); ctx.fillText(num, R + 4, 1366); noShadow(ctx);
     ctx.textAlign = 'left';
   }
   const ns = fitFont(ctx, p.nameKo, ko(900), 102, R - L - numW, 0, 40);
   ctx.font = ko(900)(ns);
-  shadow(ctx); ctx.fillStyle = linear(ctx, 0, 1250, 0, 1340, ['#ffffff', '#ffffff', c.soft]); ctx.fillText(p.nameKo, L - 4, 1334); noShadow(ctx);
-  const [ks, nick] = fitLine(ctx, (p.nickname === p.nameKo ? '' : p.nickname.toUpperCase()), en(600), 40, R - L - 10, 7, 24);
-  ctx.font = en(600)(ks); ctx.fillStyle = f.secondary; spaced(ctx, nick, L, 1390, 7 * (ks / 40));
+  shadow(ctx); ctx.fillStyle = linear(ctx, 0, 1276, 0, 1366, ['#ffffff', '#ffffff', c.soft]); ctx.fillText(p.nameKo, L - 4, 1360); noShadow(ctx); // 별명은 카드에 표시하지 않는다(팀장 결정)
 
   // 대표 능력치 6개
   ctx.fillStyle = metalH(ctx, c, L, R); ctx.fillRect(L, 1416, R - L, 2); ctx.fillRect(L, 1562, R - L, 2);
@@ -115,7 +114,7 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, lo
     ctx.font = en(700)(s); ctx.fillStyle = '#fff'; spaced(ctx, skName, x + 80, y + h / 2 + s * 0.34, 2 * (s / 36));
   });
 
-  drawComparison(ctx, card, cx + 35, 1630, R - cx - 45);
+  drawComparison(ctx, card, c.soft, cx + 26, 1606, R - cx - 26, 21, 34);
 
   // 시즌·한정판·고유번호
   const foot = `2026 YEAR-END EDITION  •  LIMITED EDITION  •  ${card.serial}`;
@@ -155,13 +154,11 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   pill(ctx, c, CONDITION_LABEL[card.condition], R, 250, 38, 'right');
   const hx = L + 176, hw = R - 190 - hx;
   const ns = fitFont(ctx, p.nameKo, ko(900), 70, hw, 0, 34);
-  ctx.font = ko(900)(ns); ctx.fillStyle = '#fff'; ctx.fillText(p.nameKo, hx, 186);
+  ctx.font = ko(900)(ns); ctx.fillStyle = '#fff'; ctx.fillText(p.nameKo, hx, 200);
   const subW = R - sideW - hx;
-  const [ks, nick] = fitLine(ctx, (p.nickname === p.nameKo ? '' : p.nickname.toUpperCase()), en(600), 34, subW, 5, 22);
-  ctx.font = en(600)(ks); ctx.fillStyle = f.secondary; spaced(ctx, nick, hx, 232, 5 * (ks / 34));
   const meta = [p.positions.join(' / '), p.nameEn, p.jerseyNumber ? `#${p.jerseyNumber}` : null].filter(Boolean).join('  •  ');
   const [ms, metaText] = fitLine(ctx, meta, en(600), 28, subW, 2, 20);
-  ctx.font = en(600)(ms); ctx.fillStyle = 'rgba(255,255,255,.78)'; spaced(ctx, metaText, hx, 274, 2 * (ms / 28));
+  ctx.font = en(600)(ms); ctx.fillStyle = 'rgba(255,255,255,.78)'; spaced(ctx, metaText, hx, 256, 2 * (ms / 28));
   rule(306);
 
   // 선수 소개
@@ -205,7 +202,11 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
     ctx.fillStyle = 'rgba(255,255,255,.86)';
     paragraph(ctx, sk.description, sx + 22, y + 100, w - 44, 70, ko(400), 24, 1.42, 17);
   });
-  drawComparison(ctx, card, sx + 22, 944, R - sx - 44);
+  if (p.comparisonPlayer) {
+    const y = 878, w = R - sx;
+    rr(ctx, sx, y, w, 152, 14); ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.fill(); ctx.strokeStyle = rgba(f.primary, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
+    drawComparison(ctx, card, f.secondary, sx + 22, y + 52, w - 44, 26, 42);
+  }
   rule(1076);
 
   // 세부 능력치 18개
