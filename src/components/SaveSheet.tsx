@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Card } from '../model';
-import { cardBlob, fileName, saveBlob, type SaveKind } from '../lib/download';
+import { cardBlob, fileName, isPortraitMissing, saveBlob, withFreshPortrait, type SaveKind } from '../lib/download';
 import { Modal, Spinner } from './ui';
 
 /** 저장할 이미지를 만들어 저장/공유하고, 직접 저장이 어려운 환경에서는 미리보기로 대체한다. */
@@ -17,8 +17,8 @@ export function useSaver(notify: (m: string) => void) {
       const result = forcePreview ? 'preview' : await saveBlob(blob, name);
       if (result === 'preview') setPreview({ url: URL.createObjectURL(blob), name });
       else if (result === 'downloaded') notify('이미지를 저장했습니다.');
-    } catch {
-      notify('이미지 저장에 실패했습니다. 다시 시도해 주세요.');
+    } catch (e) {
+      notify(isPortraitMissing(e) ? '선수 이미지를 불러오지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.' : '이미지 저장에 실패했습니다. 다시 시도해 주세요.');
     } finally { setBusy(null); }
   };
   const previewEl = (
@@ -44,20 +44,21 @@ const KINDS: { kind: SaveKind; label: string; sub: string }[] = [
   { kind: 'both', label: '앞뒷면 통합', sub: 'PNG · 한 장으로 저장' },
 ];
 
-export function SaveSheet({ card, open, onClose, notify }: { card: Card; open: boolean; onClose: () => void; notify: (m: string) => void }) {
+export function SaveSheet({ card, open, onClose, notify, refresh }: { card: Card; open: boolean; onClose: () => void; notify: (m: string) => void; refresh?: () => Promise<Card | null> }) {
   const { busy, run, previewEl } = useSaver(notify);
+  const make = (kind: SaveKind) => () => withFreshPortrait(card, (c) => cardBlob(c, kind), refresh);
   return (
     <>
       <Modal open={open} onClose={onClose} label="카드 이미지 저장">
         <h2 className="modal-title">SAVE CARD</h2>
         <div className="stack">
           {KINDS.map(({ kind, label, sub }) => (
-            <button key={kind} className="btn btn-list" disabled={!!busy} onClick={() => run(kind, fileName(card, kind), () => cardBlob(card, kind))}>
+            <button key={kind} className="btn btn-list" disabled={!!busy} onClick={() => run(kind, fileName(card, kind), make(kind))}>
               <span><b>{label}</b><small>{sub}</small></span>
               {busy === kind ? <Spinner /> : <span aria-hidden="true">↓</span>}
             </button>
           ))}
-          <button className="btn btn-ghost btn-small" disabled={!!busy} onClick={() => run('open', fileName(card, 'front'), () => cardBlob(card, 'front'), true)}>
+          <button className="btn btn-ghost btn-small" disabled={!!busy} onClick={() => run('open', fileName(card, 'front'), make('front'), true)}>
             저장이 안 되나요? 이미지로 열기
           </button>
           <button className="btn btn-ghost" onClick={onClose}>닫기</button>
