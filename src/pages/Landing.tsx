@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { VersionCheck } from '../components/VersionCheck';
 import { Logo, Pack, Spinner } from '../components/ui';
 import { Particles } from '../lib/animations/Particles';
 
@@ -40,6 +41,7 @@ export default function Landing({ onLogin, onCollection }: Props) {
           <button className="btn btn-primary" type="submit" disabled={!name.trim() || busy}>{busy ? <Spinner /> : '카드 만들기'}</button>
           <button className="btn btn-ghost" type="button" onClick={onCollection}>팀 컬렉션</button>
         </form>
+        {import.meta.env.PROD && <VersionCheck />}
       </div>
     </main>
   );
