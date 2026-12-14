@@ -146,7 +146,7 @@ input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-ca
 .hello { margin: 0; color: var(--silver); } .hello b { color: var(--gold-light); }
 .photo-frame { position: relative; flex: 1 1 0 !important; min-height: 96px; max-height: min(101vw, 560px); aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; border: 1.5px dashed rgba(212, 175, 55, 0.55); background: rgba(0, 0, 0, 0.35); }
 .photo-frame.has-photo { border-style: solid; box-shadow: 0 10px 40px rgba(212, 175, 55, 0.25); }
-.photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-frame img, .photo-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .photo-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--gold); padding: 10px; }
 .photo-empty { overflow: hidden; }
 .photo-empty ul { margin: 0; padding: 0; list-style: none; font-size: clamp(11px, 3.2vw, 13px); color: var(--silver); text-align: center; line-height: 1.8; }
