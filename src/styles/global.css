@@ -278,3 +278,6 @@ button.slot:active { transform: scale(0.96); }
 
 /* 사진 화면 버튼 줄: 좁은 폰에서도 한 줄에 들어가게 글자와 여백을 줄인다 (두 줄이 되면 낮은 화면에서 넘친다) */
 .photo .row .btn { flex: 1 1 auto; min-width: 0; padding-inline: clamp(6px, 2.4vw, 18px); font-size: clamp(12.5px, 3.75vw, 16px); white-space: nowrap; }
+.version-check { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 8px; font-size: 12px; color: var(--silver); }
+.version-check button { background: transparent; color: inherit; border: 0; padding: 6px; font: inherit; text-decoration: underline; cursor: pointer; }
+.version-check [role=status]:not(:empty) { flex-basis: 100%; text-align: center; }
