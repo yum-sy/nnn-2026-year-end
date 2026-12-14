@@ -60,7 +60,7 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBit
   drawEffect(lx, p.effect, seed);
   if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) cover(lx, img, 0, 0, W, PHOTO_H);
   lx.globalCompositeOperation = 'destination-in';
-  lx.fillStyle = linear(lx, 0, 860, 0, PHOTO_H, ['rgba(0,0,0,1)', 'rgba(0,0,0,.75)', 'rgba(0,0,0,.25)', 'rgba(0,0,0,0)']);
+  lx.fillStyle = linear(lx, 0, 1040, 0, PHOTO_H, ['rgba(0,0,0,1)', 'rgba(0,0,0,.84)', 'rgba(0,0,0,.36)', 'rgba(0,0,0,0)']);
   lx.fillRect(0, 0, W, PHOTO_H);
   ctx.save();
   framePath(ctx, f.family); ctx.clip();
