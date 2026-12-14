@@ -83,11 +83,17 @@ self.onmessage = async ({ data }: MessageEvent<{ image: ImageBitmap; root: strin
           fc.lineTo(cx,y+height*0.095); fc.lineTo(cx+width*0.17,y-height*0.02); fc.stroke();
           fc.textAlign = 'center'; fc.fillStyle = white ? '#151515' : '#fafafa';
           const logo = await jerseyLogo(white, root);
-          const logoWidth = Math.min(width * 0.41, height * 0.22 * logo.width / logo.height);
-          const logoHeight = logoWidth * logo.height / logo.width;
-          fc.drawImage(logo, cx-logoWidth/2, y+height*0.31-logoHeight/2, logoWidth, logoHeight);
-          fc.font = 'bold ' + Math.min(width * 0.34,height * 0.30) + 'px sans-serif';
-          fc.fillText(number,cx,y + height * 0.72);
+          const mid = Math.min(mw-1, Math.max(0, Math.round(cx*mw/w)));
+          let neck = Math.max(0,Math.floor(torsoTop));
+          while (neck < bottom && labels[neck*mw+mid] !== 4) neck++;
+          const start = Math.max(y + height*0.12, (neck+2)*h/mh);
+          const space = Math.max(0, Math.min(y+height,(bottom+1)*h/mh)-start);
+          const logoWidth = Math.min(width*0.38, space*0.38*logo.width/logo.height);
+          const logoHeight = logoWidth*logo.height/logo.width;
+          fc.drawImage(logo, cx-logoWidth/2, start, logoWidth, logoHeight);
+          const digitSize = Math.min(width*0.32,space*0.44);
+          fc.font = 'bold ' + digitSize + 'px sans-serif';
+          fc.fillText(number,cx,start + logoHeight + digitSize*0.88);
         }
         fc.globalCompositeOperation = 'destination-in'; fc.drawImage(clothes,0,0,w,h);
         ctx.drawImage(fabric,0,0);
