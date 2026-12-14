@@ -6,10 +6,11 @@ export function VersionCheck() {
   const [latest, setLatest] = useState('');
   const [status, setStatus] = useState('');
   const pending = useRef(false);
+  const showResult = useRef(false);
   const check = useCallback(async (manual = false) => {
+    if (manual) { showResult.current = true; setStatus('확인 중…'); }
     if (pending.current) return;
     pending.current = true;
-    if (manual) setStatus('확인 중…');
     try {
       const url = new URL(import.meta.env.BASE_URL + 'version.json', location.origin);
       url.searchParams.set('check', String(Date.now()));
@@ -18,10 +19,10 @@ export function VersionCheck() {
       const { version } = await response.json();
       if (typeof version !== 'string' || !version) throw Error();
       setLatest(version);
-      setStatus(version !== current ? '새 버전이 있습니다.' : manual ? '최신 버전입니다.' : '');
+      setStatus(version !== current ? '새 버전이 있습니다.' : showResult.current ? '최신 버전입니다.' : '');
     } catch {
       setStatus('버전을 확인하지 못했습니다. 다시 시도해 주세요.');
-    } finally { pending.current = false; }
+    } finally { pending.current = false; showResult.current = false; }
   }, []);
   useEffect(() => {
     const whenVisible = () => { if (!document.hidden) void check(); };
