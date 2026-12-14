@@ -48,9 +48,8 @@ async function cutout(image: ImageBitmap, root: string) {
     if (count < labels.length * 0.12 || face < labels.length * 0.015) throw Error('No person');
     top = top * h / mh; left = left * w / mw; right = (right + 1) * w / mw;
     matte.putImageData(pixels, 0, 0);
-    // 256px 마스크를 키우면 가장자리가 계단처럼 보이므로 부드럽게 흐려서 쓴다
-    const soft = surface(w, h); soft.filter = `blur(${Math.max(1.5, w / 400)}px)`; soft.drawImage(matte.canvas, 0, 0, w, h);
-    person.globalCompositeOperation = 'destination-in'; person.drawImage(soft.canvas, 0, 0);
+    person.globalCompositeOperation = 'destination-in';
+    person.drawImage(matte.canvas, 0, 0, w, h);
   } finally { segmented.close(); }
   const W = 1200, H = 1250;
   // Keep the complete portrait above the jersey fade and rarity badge.
@@ -59,12 +58,6 @@ async function cutout(image: ImageBitmap, root: string) {
   const dx = Math.min(Math.max(W / 2 - ((left + right) / 2) * k, 0), W - w * k); // 인물 중심을 가운데로, 화보가 사진 영역을 벗어나지 않는 범위에서
   const dy = 56 - top * k;
   frame.drawImage(person.canvas, dx, dy, w * k, h * k);
-  // 화보 좌우 끝에서 잘린 팔·어깨가 직선으로 보이지 않게 양옆을 흐리게 지운다
-  frame.globalCompositeOperation = 'destination-in';
-  const fade = frame.createLinearGradient(0, 0, W, 0), edge = 70 / W, x0 = Math.max(0, dx) / W, x1 = Math.min(W, dx + w * k) / W;
-  fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(Math.min(0.49, x0), 'rgba(0,0,0,0)'); fade.addColorStop(Math.min(0.5, x0 + edge), '#000');
-  fade.addColorStop(Math.max(0.5, x1 - edge), '#000'); fade.addColorStop(Math.max(0.51, x1), 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
-  frame.fillStyle = fade; frame.fillRect(0, 0, W, H);
   return frame.canvas.transferToImageBitmap();
 }
 

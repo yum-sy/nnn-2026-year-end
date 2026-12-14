@@ -53,9 +53,7 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBit
   const lx = layer.getContext('2d')!;
   lx.scale(scale, scale);
   if (img && !(typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap)) {
-    // 인물을 오리지 못한 화보: 사진 배경이 프레임 색과 따로 놀지 않게 가장자리를 프레임 색으로 덮는다
     cover(lx, img, 0, 0, W, PHOTO_H);
-    lx.fillStyle = radial(lx, W / 2, 520, 900, [[0, rgba(f.deep, 0)], [0.45, rgba(f.deep, 0.12)], [1, rgba(f.deep, 0.78)]]); lx.fillRect(0, 0, W, PHOTO_H);
   }
   else { lx.fillStyle = radial(lx, W / 2, 500, 900, [[0, f.dark], [1, f.deep]]); lx.fillRect(0, 0, W, PHOTO_H); }
   lx.fillStyle = radial(lx, 130, 240, 460, [[0, 'rgba(0,0,0,.62)'], [1, 'rgba(0,0,0,0)']]); lx.fillRect(0, 0, W, PHOTO_H);
