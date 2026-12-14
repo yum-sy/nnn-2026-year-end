@@ -52,7 +52,16 @@ API 호출은 [공통 계약](../API_CONTRACT.md)과 `shared/schemas.ts`를 그�
 - 배포 주소에서는 새로 생성하지 않았다(생성 횟수 1회 그대로). 개봉 여부는 기기별로 기억하므로 처음 접속한 기기에서는 개봉 연출부터 나온다
 - 확인 환경은 데스크톱 Chromium의 375×812 화면이며 실기기가 아니다
 
-**명세 대조 후 추가 구현 (Mock 모드에서 확인, main 미반영):**
+**PR #5 병합과 배포 (병합 커밋 6fdeb57):**
+
+- 병합 전 main을 두 번 브랜치에 병합했다. 첫 번째(PR #4, 사진 화면의 서버 이미지 모드)는 충돌이 없었다.
+- 두 번째(PR #6, Codex의 저장 시 화보 만료 재시도)는 내 구현과 같은 주제여서 `src/pages/CardPage.tsx`에서 충돌했다. main에 먼저 들어간 Codex 구현(`refreshPortrait`)을 그대로 두고, 겹치는 내 속성(`onRefreshCard`)을 뺐다. `download.ts`와 `SaveSheet.tsx`는 양쪽이 같았다.
+- 그 결과 카드 저장 직전 재조회는 Codex 구현으로 동작한다. 이때 세션이 만료돼 있으면 이름으로 다시 확인하지 않고 "이미지 저장에 실패했습니다" 안내로 끝난다.
+- 충돌 해결 후 `npm test`(11개 통과), `tsc --noEmit`, `npm run build`를 다시 실행했고, PR의 verify 검사 통과를 확인한 뒤 병합했다. main의 verify·deploy 작업도 성공했다.
+- 배포 주소에서 테스트 선수로 확인: 카드 화면 `1 / 3 CREATED · 2 CHANCES LEFT`, 더보기 메뉴의 "기울기 효과" 스위치, 저장 경로의 1200×1800 이미지 생성, 콘솔 오류 없음.
+- 배포본에서 확인하지 않은 것: 화보 주소가 실제로 만료된 뒤의 저장 재시도, Codex가 바꾼 사진 화면의 동의 체크 흐름, 실제 기기의 기울기 센서.
+
+**명세 대조 후 추가 구현 (Mock 모드에서 확인, PR #5로 main 반영):**
 
 - 저장 직전 화보 만료: 화보를 못 불러온 카드는 저장하지 않는다. 최신 서명 URL을 한 번 다시 받아 재시도하고, 그래도 실패하면 "선수 이미지를 불러오지 못했습니다." 안내로 끝낸다. 깨진 화보 주소로 실패 안내를, 주소 복구 후 재시도로 1200×1800 이미지 생성을 각각 확인했다. 컬렉션 이미지 저장에도 같은 처리를 넣었으나 그쪽은 실행해 보지 않았다.
 - 기울기 센서(`src/lib/tilt.ts`): 권한이 필요 없는 기기는 기본 켜짐, iOS처럼 권한이 필요한 기기는 더보기 메뉴의 "기울기 효과" 스위치로 켠다. 권한 거부 시 안내 문구와 꺼진 상태 유지, 허용 시 켜짐, 모의 센서 이벤트에 따른 반사 위치 이동, 끄면 정지를 확인했다. 실제 기기의 센서 값·iOS 권한 창·가로 모드 축 변환은 확인하지 못했다.
@@ -95,6 +104,7 @@ API 호출은 [공통 계약](../API_CONTRACT.md)과 `shared/schemas.ts`를 그�
 5. **내가 바꾼 공용 파일**: `package.json`(framer-motion, @fontsource 2종, @vitejs/plugin-react, sharp, `assets` 스크립트), `vite.config.ts`(React 플러그인, `__MOCK__` 빌드 상수), `index.html`(OG 메타, `#root`), `src/main.tsx`. `shared/`, `supabase/`, `.github/`, `google-sheets/`는 수정하지 않았다.
 6. **Mock 조건**: 개발 서버에서 `VITE_SUPABASE_URL`이 없거나 `VITE_USE_MOCK=true`일 때만 켜진다. 운영 빌드(`vite build`)에서는 환경 변수와 무관하게 항상 꺼지고 번들에서 빠진다.
 7. `feature/backend`(a73ab08)를 `feature/frontend`에 병합했다. `package.json` 스크립트는 양쪽 것을 모두 유지했다.
+9. **같은 파일 동시 수정**: PR #4와 #6이 `src/` 파일(`Photo.tsx`, `App.tsx`, `CardPage.tsx`, `download.ts`, `SaveSheet.tsx`)을 고쳤고, #6은 내가 같은 시점에 한 작업과 겹쳐 충돌이 났다. `src/`를 고칠 일이 있으면 먼저 이 문서나 PR로 알려 주면 겹치지 않게 맞추겠다.
 8. 계약에 없는 것은 쓰지 않았다. 대기 순번이 필요하면 `status` 응답에 필드를 추가해 주면 표시할 수 있다(지금은 표시하지 않음).
 
 ## 팀장 확인이 필요한 것
