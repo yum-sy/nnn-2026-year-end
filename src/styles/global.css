@@ -129,7 +129,8 @@ input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-ca
 
 /* ── 랜딩 ── */
 .landing-inner { position: relative; gap: clamp(4px, 1.4vh, 10px); }
-.landing-logo { flex: none; width: clamp(48px, min(20vw, 9vh), 110px); }
+.landing-logo { flex: none; width: clamp(48px, min(20vw, 9vh), 110px); padding: 0; border: 0; background: transparent; cursor: pointer; }
+.landing-logo .logo { width: 100%; }
 /* 카드팩이 남는 높이를 가져간다: 화면이 낮으면 줄어들고, 높으면 상한까지 커진다 */
 .hero-pack { flex: 1 1 0; min-height: 0; max-height: min(63vw, 420px); aspect-ratio: 2 / 3; margin: 6px 0 4px; animation: float 4s ease-in-out infinite; }
 .hero-pack .pack { height: 100%; width: auto; transform: rotate(-5deg); }
@@ -278,6 +279,3 @@ button.slot:active { transform: scale(0.96); }
 
 /* 사진 화면 버튼 줄: 좁은 폰에서도 한 줄에 들어가게 글자와 여백을 줄인다 (두 줄이 되면 낮은 화면에서 넘친다) */
 .photo .row .btn { flex: 1 1 auto; min-width: 0; padding-inline: clamp(6px, 2.4vw, 18px); font-size: clamp(12.5px, 3.75vw, 16px); white-space: nowrap; }
-.version-check { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 8px; font-size: 12px; color: var(--silver); }
-.version-check button { background: transparent; color: inherit; border: 0; padding: 6px; font: inherit; text-decoration: underline; cursor: pointer; }
-.version-check [role=status]:not(:empty) { flex-basis: 100%; text-align: center; }

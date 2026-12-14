@@ -21,6 +21,7 @@
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/noto-sans-kr": "^5.3.2",
+    "@mediapipe/tasks-vision": "0.10.32",
     "@supabase/supabase-js": "^2.120.0",
     "framer-motion": "^15.0.2",
     "react": "^19.3.1",

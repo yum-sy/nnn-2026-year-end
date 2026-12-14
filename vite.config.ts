@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -13,6 +14,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), {
       name: 'deployment-version',
       generateBundle() {
+        const wasmDir = 'node_modules/@mediapipe/tasks-vision/wasm';
+        for (const name of readdirSync(wasmDir)) this.emitFile({type: 'asset', fileName: 'vision/' + name, source: readFileSync(wasmDir + '/' + name)});
         this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version }) });
       },
     }],
