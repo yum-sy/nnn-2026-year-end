@@ -11,14 +11,26 @@ const ko = (w: number) => (s: number) => `${w} ${s}px ${FONT_KO}`;
 const metalV = (ctx: Ctx, c: ConditionSpec, y0: number, y1: number) => linear(ctx, 0, y0, 0, y1, [c.metal[2], c.metal[1], c.metal[2], c.metal[1], c.metal[0]]);
 const metalH = (ctx: Ctx, c: ConditionSpec, x0: number, x1: number) => linear(ctx, x0, 0, x1, 0, [c.metal[0], c.metal[1], c.metal[2], c.metal[1], c.metal[0]]);
 
-/** 컴페리즌 선수: 작은 머리말 아래에 이름을 한 줄로 그린다. y는 머리말의 기준선. */
-function drawComparison(ctx: Ctx, card: Card, labelColor: string, x: number, y: number, width: number, labelSize: number, nameSize: number) {
-  if (!card.player.comparisonPlayer) return;
-  ctx.font = ko(700)(labelSize); ctx.fillStyle = labelColor;
-  ctx.fillText('컴페리즌', x, y);
-  const [size, name] = fitLine(ctx, card.player.comparisonPlayer, ko(700), nameSize, width, 0, 20);
-  ctx.font = ko(700)(size); ctx.fillStyle = '#fff';
-  ctx.fillText(name, x, y + nameSize * 1.22);
+const comparisonNames: Record<string, string> = {
+  '스코티 피펜': 'Scottie Pippen', '에런 고든': 'Aaron Gordon', '드웨인 웨이드': 'Dwyane Wade',
+  '조엘 엠비드': 'Joel Embiid', '폴 조지': 'Paul George', '토니 앨런': 'Tony Allen',
+  '카일 라우리': 'Kyle Lowry', '카일 코버': 'Kyle Korver', '트리스탄 톰슨': 'Tristan Thompson',
+  'CJ 맥컬럼': 'CJ McCollum', '마크 가솔': 'Marc Gasol', '숀 매리언': 'Shawn Marion',
+  '루카 돈치치': 'Luka Dončić', '클라이드 드렉슬러': 'Clyde Drexler', '앤서니 에드워즈': 'Anthony Edwards',
+  '션 리빙스턴': 'Shaun Livingston', '더마 드로잔': 'DeMar DeRozan', '마누 지노빌리': 'Manu Ginóbili',
+  '찰스 바클리': 'Charles Barkley', '마이크 밀러': 'Mike Miller', '고든 헤이워드': 'Gordon Hayward',
+};
+
+function drawComparisonNames(ctx: Ctx, name: string, x: number, centerY: number, width: number, size: number) {
+  const english = comparisonNames[name.trim()];
+  const [fontSize, label] = fitLine(ctx, name, ko(700), size, width, 0, 20);
+  ctx.font = ko(700)(fontSize); ctx.fillStyle = '#fff';
+  ctx.fillText(label, x, centerY + (english ? 0 : fontSize * 0.34));
+  if (english) {
+    const [subSize, sub] = fitLine(ctx, english, en(500), Math.round(size * 0.74), width);
+    ctx.font = en(500)(subSize); ctx.fillStyle = 'rgba(255,255,255,.82)';
+    ctx.fillText(sub, x, centerY + subSize + 5);
+  }
 }
 
 function shadow(ctx: Ctx, blur = 12, color = 'rgba(0,0,0,.85)', oy = 3) { ctx.shadowColor = color; ctx.shadowBlur = blur; ctx.shadowOffsetY = oy; }
@@ -128,7 +140,10 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBit
     rr(ctx, x, y, w, h, 12);
     ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill();
     ctx.strokeStyle = rgba(f.primary, 0.65); ctx.lineWidth = 2; ctx.stroke();
-    drawComparison(ctx, card, f.secondary, x + 20, y + 29, w - 40, 24, 30);
+    ctx.font = en(700)(24); ctx.fillStyle = f.secondary;
+    ctx.fillText('COMPARISON', x + 20, y + 46);
+    const inset = 42 + ctx.measureText('COMPARISON').width;
+    drawComparisonNames(ctx, p.comparisonPlayer, x + inset, y + 35, w - inset - 20, 30);
   }
 
   // 시즌·한정판·고유번호
@@ -226,10 +241,11 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
     paragraph(ctx, sk.description, sx + 22, y + 83, w - 44, 89, ko(400), 28, 1.42, 17);
   });
   if (p.comparisonPlayer) {
-    // 스킬 칸 바로 아래부터 구분선 위까지 채운다
-    const y = skillH ? 678 + skillH + 16 : 678, w = R - sx, h = Math.min(220, 1052 - y);
+    const headingY = 678 + skillH + 42;
+    title('COMPARISON', sx, headingY);
+    const y = headingY + 16, w = R - sx, h = Math.min(144, 1052 - y);
     rr(ctx, sx, y, w, h, 14); ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.fill(); ctx.strokeStyle = rgba(f.primary, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
-    drawComparison(ctx, card, f.secondary, sx + 22, y + h / 2 - 16, w - 44, 28, 46);
+    drawComparisonNames(ctx, p.comparisonPlayer, sx + 22, y + h / 2, w - 44, 40);
   }
   rule(1076);
 
