@@ -5,7 +5,7 @@
 import type { Card } from '../../model';
 import logoUrl from '../../assets/logo-white.png';
 import { drawBack, drawFront } from './faces';
-import { FONT_EN, FONT_KO, H, W, rr } from './util';
+import { FONT_EN, FONT_KO, H, W, hash, rr } from './util';
 
 export { W as CARD_W, H as CARD_H };
 export type Side = 'front' | 'back';
@@ -72,7 +72,7 @@ export async function renderCard(card: Card, side: Side, scale = 1): Promise<HTM
   canvas.dataset.portrait = side === 'front' && !img ? 'missing' : 'ok';
   if (side === 'front') {
     const subject = img && card.imageMode === 'ORIGINAL'
-      ? await (await import('./portrait')).uniformPortrait(card.id, img, card.player.jerseyNumber ?? '')
+      ? await (await import('./portrait')).uniformPortrait(card.id, img, card.player.jerseyNumber ?? '', (hash(card.id) & 1) === 1)
       : null;
     drawFront(ctx, card, subject ?? img, logo, scale);
   }

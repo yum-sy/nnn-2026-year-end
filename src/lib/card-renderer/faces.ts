@@ -175,7 +175,7 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   const pt = (i: number, k: number) => { const a = -Math.PI / 2 + (i * Math.PI) / 3; return [rx + Math.cos(a) * rad * k, ry + Math.sin(a) * rad * k]; };
   for (const k of [1, 0.75, 0.5, 0.25]) { poly(ctx, MAIN_STATS.map((_, i) => pt(i, k))); ctx.strokeStyle = `rgba(255,255,255,${k === 1 ? 0.4 : 0.14})`; ctx.lineWidth = k === 1 ? 2 : 1.5; ctx.stroke(); }
   MAIN_STATS.forEach((_, i) => { poly(ctx, [[rx, ry], pt(i, 1)], false); ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.stroke(); });
-  const vals = MAIN_STATS.map((m) => Math.max(0.2, Math.min(1, (card.stats[m.key] ?? 90) / 99)));
+  const vals = MAIN_STATS.map((m) => Math.max(0.2, Math.min(1, ((card.stats[m.key] ?? 90) - 50) / 49)));
   poly(ctx, vals.map((v, i) => pt(i, v)));
   ctx.fillStyle = rgba(f.primary, 0.42); ctx.fill();
   ctx.shadowColor = f.primary; ctx.shadowBlur = 18; ctx.strokeStyle = f.secondary; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.stroke(); ctx.shadowBlur = 0;

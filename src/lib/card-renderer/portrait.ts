@@ -4,7 +4,7 @@ const cache = new Map<string, Promise<ImageBitmap | null>>();
 let worker: Worker | undefined;
 let queue: Promise<unknown> = Promise.resolve();
 
-async function prepare(image: HTMLImageElement, number: string) {
+async function prepare(image: HTMLImageElement, number: string, white: boolean) {
   if (!window.OffscreenCanvas || !window.createImageBitmap) return null;
   const input = await createImageBitmap(image);
   worker ??= new PortraitWorker();
@@ -18,14 +18,14 @@ async function prepare(image: HTMLImageElement, number: string) {
     const timer = window.setTimeout(() => finish(null), 30000);
     active.onmessage = e => finish(e.data.output);
     active.onerror = () => finish(null);
-    active.postMessage({ image: input, number, root: new URL(import.meta.env.BASE_URL, location.origin).href }, [input]);
+    active.postMessage({ image: input, number, white, root: new URL(import.meta.env.BASE_URL, location.origin).href }, [input]);
   });
 }
 
-export function uniformPortrait(id: string, image: HTMLImageElement, number: string) {
+export function uniformPortrait(id: string, image: HTMLImageElement, number: string, white: boolean) {
   const cached = cache.get(id);
   if (cached) return cached;
-  const next = queue.then(() => prepare(image, number)).catch(() => null);
+  const next = queue.then(() => prepare(image, number, white)).catch(() => null);
   queue = next;
   cache.set(id,next);
   if (cache.size > 5) cache.delete(cache.keys().next().value!);

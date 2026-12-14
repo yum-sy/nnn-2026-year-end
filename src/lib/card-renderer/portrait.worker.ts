@@ -1,8 +1,24 @@
+import lightLogo from '../../assets/logo-white.png';
+import darkLogo from '../../assets/logo-black.png';
 import { FilesetResolver, ImageSegmenter } from '@mediapipe/tasks-vision';
 
+const logos = new Map<string, Promise<ImageBitmap>>();
+function jerseyLogo(white: boolean, root: string) {
+  const path = white ? darkLogo : lightLogo;
+  let logo = logos.get(path);
+  if (!logo) {
+    logo = fetch(new URL(path, root)).then(async response => {
+      if (!response.ok) throw Error('Missing jersey logo');
+      return createImageBitmap(await response.blob());
+    }).catch(error => { logos.delete(path); throw error; });
+    logos.set(path, logo);
+  }
+  return logo;
+}
+
 let model: Promise<ImageSegmenter> | undefined;
-self.onmessage = async ({ data }: MessageEvent<{ image: ImageBitmap; root: string; number: string }>) => {
-  const { image, root, number } = data;
+self.onmessage = async ({ data }: MessageEvent<{ image: ImageBitmap; root: string; number: string; white: boolean }>) => {
+  const { image, root, number, white } = data;
   try {
     model ??= FilesetResolver.forVisionTasks(root + (import.meta.env.DEV ? 'node_modules/@mediapipe/tasks-vision/wasm' : 'vision')).then(files =>
       ImageSegmenter.createFromOptions(files, {
@@ -52,13 +68,12 @@ self.onmessage = async ({ data }: MessageEvent<{ image: ImageBitmap; root: strin
         const pixels = fc.getImageData(0,0,w,h);
         for (let i = 0; i < pixels.data.length; i += 4) {
           const light = 0.30*pixels.data[i] + 0.59*pixels.data[i+1] + 0.11*pixels.data[i+2];
-          pixels.data[i] = 8 + light * 0.18;
-          pixels.data[i+1] = 15 + light * 0.22;
-          pixels.data[i+2] = 27 + light * 0.26;
+          const shade = white ? 170 + light * 0.32 : 8 + light * 0.16;
+          pixels.data[i] = pixels.data[i+1] = pixels.data[i+2] = shade;
         }
         fc.putImageData(pixels,0,0);
         if (width > 0) {
-          fc.strokeStyle = '#d6b776'; fc.lineWidth = width * 0.024;
+          fc.strokeStyle = white ? '#181818' : '#fafafa'; fc.lineWidth = width * 0.024;
           for (const sign of [-1,1]) {
             fc.beginPath(); fc.moveTo(cx + sign * width * 0.38,y);
             fc.lineTo(cx + sign * width * 0.49,y + height); fc.stroke();
@@ -66,9 +81,11 @@ self.onmessage = async ({ data }: MessageEvent<{ image: ImageBitmap; root: strin
           fc.lineJoin = 'round';
           fc.beginPath(); fc.moveTo(cx-width*0.17,y-height*0.02);
           fc.lineTo(cx,y+height*0.095); fc.lineTo(cx+width*0.17,y-height*0.02); fc.stroke();
-          fc.textAlign = 'center'; fc.fillStyle = '#f5ebd5';
-          fc.font = 'bold ' + Math.min(width * 0.19,height * 0.19) + 'px sans-serif';
-          fc.fillText('NNN',cx,y + height * 0.39);
+          fc.textAlign = 'center'; fc.fillStyle = white ? '#151515' : '#fafafa';
+          const logo = await jerseyLogo(white, root);
+          const logoWidth = Math.min(width * 0.41, height * 0.22 * logo.width / logo.height);
+          const logoHeight = logoWidth * logo.height / logo.width;
+          fc.drawImage(logo, cx-logoWidth/2, y+height*0.31-logoHeight/2, logoWidth, logoHeight);
           fc.font = 'bold ' + Math.min(width * 0.34,height * 0.30) + 'px sans-serif';
           fc.fillText(number,cx,y + height * 0.72);
         }
