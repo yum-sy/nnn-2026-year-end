@@ -24,6 +24,7 @@ export function toCard(c: GeneratedCard): Card {
       positions: c.positions,
       bio: c.biography,
       effect: c.visualEffect,
+      comparisonPlayer: c.comparisonPlayer,
       skills: c.signatureSkills.map((s) => ({
         kind: s.type,
         name: s.name,

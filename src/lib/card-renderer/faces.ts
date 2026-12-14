@@ -11,6 +11,15 @@ const ko = (w: number) => (s: number) => `${w} ${s}px ${FONT_KO}`;
 const metalV = (ctx: Ctx, c: ConditionSpec, y0: number, y1: number) => linear(ctx, 0, y0, 0, y1, [c.metal[2], c.metal[1], c.metal[2], c.metal[1], c.metal[0]]);
 const metalH = (ctx: Ctx, c: ConditionSpec, x0: number, x1: number) => linear(ctx, x0, 0, x1, 0, [c.metal[0], c.metal[1], c.metal[2], c.metal[1], c.metal[0]]);
 
+function drawComparison(ctx: Ctx, card: Card, x: number, y: number, width: number) {
+  if (!card.player.comparisonPlayer) return;
+  const text = '컴페리즌 · ' + card.player.comparisonPlayer;
+  const [size, label] = fitLine(ctx, text, ko(700), 36, width, 0, 18);
+  ctx.font = ko(700)(size);
+  ctx.fillStyle = '#fff';
+  ctx.fillText(label, x, y);
+}
+
 function shadow(ctx: Ctx, blur = 12, color = 'rgba(0,0,0,.85)', oy = 3) { ctx.shadowColor = color; ctx.shadowBlur = blur; ctx.shadowOffsetY = oy; }
 function noShadow(ctx: Ctx) { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
 
@@ -94,7 +103,7 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, lo
   });
 
   // 시그니처 스킬 2개
-  p.skills.slice(0, 2).forEach((sk, i) => {
+  p.skills.filter(skill => skill.kind === 'BASKETBALL').slice(0, 1).forEach((sk, i) => {
     const x = i ? cx + 10 : L, w = cx - 10 - L, y = 1582, h = 74;
     rr(ctx, x, y, w, h, 12);
     ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill();
@@ -105,6 +114,8 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, lo
     const [s, skName] = fitLine(ctx, sk.name, en(700), 36, w - 96, 2, 22);
     ctx.font = en(700)(s); ctx.fillStyle = '#fff'; spaced(ctx, skName, x + 80, y + h / 2 + s * 0.34, 2 * (s / 36));
   });
+
+  drawComparison(ctx, card, cx + 35, 1630, R - cx - 45);
 
   // 시즌·한정판·고유번호
   const foot = `2026 YEAR-END EDITION  •  LIMITED EDITION  •  ${card.serial}`;
@@ -180,8 +191,8 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
 
   // 시그니처 스킬 상세
   const sx = L + 490;
-  title('SIGNATURE SKILLS', sx, 650);
-  p.skills.slice(0, 2).forEach((sk, i) => {
+  title('SIGNATURE PLAY', sx, 650);
+  p.skills.filter(skill => skill.kind === 'BASKETBALL').slice(0, 1).forEach((sk, i) => {
     const y = 678 + i * 196, w = R - sx;
     rr(ctx, sx, y, w, 180, 14); ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.fill(); ctx.strokeStyle = rgba(f.primary, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
     ctx.beginPath(); ctx.arc(sx + 46, y + 48, 30, 0, Math.PI * 2); ctx.fillStyle = linear(ctx, sx + 16, y + 18, sx + 76, y + 78, [c.metal[2], c.metal[1], c.metal[0]]); ctx.fill();
@@ -193,6 +204,7 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
     ctx.fillStyle = 'rgba(255,255,255,.86)';
     paragraph(ctx, sk.description, sx + 22, y + 100, w - 44, 70, ko(400), 24, 1.42, 17);
   });
+  drawComparison(ctx, card, sx + 22, 944, R - sx - 44);
   rule(1076);
 
   // 세부 능력치 18개
