@@ -65,7 +65,7 @@ export default function Waiting({ token, job: initial, hasCard, onDone, onRetry,
   if (job.status === 'FAILED') {
     return (
       <main className="screen waiting">
-        <div className="wait-core">
+        <div className="wait-core fit">
           <div className="en-title danger">GENERATION FAILED</div>
           <p className="wait-ko">{errorMessage(new ApiError(job.errorCode ?? 'IMAGE_GENERATION_FAILED'))}</p>
           <p className="fine">{hasCard ? '기존 카드는 그대로 유지됩니다. ' : ''}다시 시도하면 원본 사진으로 만드는 방법도 선택할 수 있습니다.</p>
@@ -83,7 +83,7 @@ export default function Waiting({ token, job: initial, hasCard, onDone, onRetry,
     <main className="screen waiting">
       <div className="rays slow" aria-hidden="true" />
       <Particles count={18} />
-      <div className="wait-core">
+      <div className="wait-core fit">
         <div className="scanner" aria-hidden="true">
           <div className="scanner-ring" /><div className="scanner-ring r2" />
           <Logo variant="gold" />

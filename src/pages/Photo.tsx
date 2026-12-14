@@ -62,7 +62,7 @@ export default function Photo({ session, allowOriginal, onSubmit, onBack }: Prop
         <div className="topbar-title">PLAYER PHOTO</div>
         <div className="chances">{session.generationsUsed} / {session.generationsMax} CREATED</div>
       </header>
-      {!mode ? <p className="photo-body" role="status">현재 카드 생성이 중지되어 있습니다.</p> : <div className="photo-body">
+      {!mode ? <p className="photo-body fit" role="status">현재 카드 생성이 중지되어 있습니다.</p> : <div className="photo-body fit">
         <p className="hello"><b>{session.playerName}</b> 선수, 사진을 등록해 주세요.</p>
         <div className={`photo-frame ${photo ? 'has-photo' : ''}`}>
           {photo ? <img src={photo.url} alt="선택한 사진 미리보기" draggable={false} /> : (

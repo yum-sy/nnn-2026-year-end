@@ -20,7 +20,7 @@ export default function Landing({ onLogin, onCollection }: Props) {
     <main className="screen landing">
       <div className="rays" aria-hidden="true" />
       <Particles count={26} />
-      <div className="landing-inner">
+      <div className="landing-inner fit">
         <Logo className="landing-logo" />
         <div className="hero-pack"><Pack /></div>
         <h1 className="landing-title">
