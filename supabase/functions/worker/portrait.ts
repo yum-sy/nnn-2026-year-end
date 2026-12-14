@@ -1,7 +1,7 @@
 const poses = [
  'Front-facing media day portrait, arms relaxed.',
  'Three-quarter stance holding a ball low beside the hip, face turned toward camera. Frame the relaxed free arm against the hip; crop the entire figure at one hip-level boundary, with no dangling fingers below the crop.',
- 'Three-quarter low lateral dribble outside knee, balanced mid-low stance, knees bent about 45 degrees, feet one and a half shoulder widths apart, dribbling elbow softly bent. Average adult limb lengths and head-to-body proportions, waist-height camera; frame the whole figure and ball.',
+ 'Three-quarter lateral dribble with the whole ball beside the outer mid-thigh on the upward bounce, balanced mid-low stance, knees bent about 45 degrees, feet one and a half shoulder widths apart, dribbling elbow softly bent. Average adult limb lengths and head-to-body proportions, waist-height camera; compose a tight head-to-knees portrait cropped just below the knees, with space below the ball.',
 ]
 export function cardPortraitDirection(card: {id:string; jerseyNumber?:string|null; direction:Record<string,unknown>}) {
  // Two independent random bytes of the saved card UUID keep worker retries consistent.
