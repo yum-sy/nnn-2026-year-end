@@ -14,10 +14,29 @@ export function fileName(card: Card, kind: SaveKind) {
   return `NNN2026_${card.player.nameKo}_${card.condition}_${side}_${tail}.png`;
 }
 
+/** 화보 없이 그려진 카드는 저장하지 않는다 (서명 URL 만료 등). 호출 측이 최신 URL을 받아 다시 시도한다. */
+export const PORTRAIT_MISSING = 'PORTRAIT_MISSING';
+export const isPortraitMissing = (e: unknown) => e instanceof Error && e.message === PORTRAIT_MISSING;
+export function assertPortrait(c: HTMLCanvasElement) {
+  if (c.dataset.portrait === 'missing') { c.width = c.height = 0; throw new Error(PORTRAIT_MISSING); }
+}
+
+/** 화보가 만료돼 실패하면 최신 데이터를 한 번 받아 다시 만든다. 그래도 안 되면 실패로 끝낸다(화보 없는 이미지를 저장하지 않음). */
+export async function withFreshPortrait<T>(data: T, make: (d: T) => Promise<Blob>, refresh?: () => Promise<T | null>): Promise<Blob> {
+  try { return await make(data); }
+  catch (e) {
+    if (!isPortraitMissing(e) || !refresh) throw e;
+    const fresh = await refresh();
+    if (!fresh) throw e;
+    return make(fresh);
+  }
+}
+
 /** 다운로드용 PNG. 화면과 같은 렌더러를 1200×1800 원본 해상도로 사용한다. */
 export async function cardBlob(card: Card, kind: SaveKind): Promise<Blob> {
   if (kind !== 'both') {
     const c = await renderCard(card, kind, 1);
+    assertPortrait(c);
     const b = await toPng(c);
     c.width = c.height = 0;
     return b;
@@ -29,6 +48,7 @@ export async function cardBlob(card: Card, kind: SaveKind): Promise<Blob> {
   ctx.fillStyle = '#08090D'; ctx.fillRect(0, 0, out.width, out.height);
   for (const [i, side] of (['front', 'back'] as const).entries()) {
     const c = await renderCard(card, side, 1);
+    assertPortrait(c);
     ctx.drawImage(c, pad + i * (CARD_W + gap), pad);
     c.width = c.height = 0;
   }

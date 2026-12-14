@@ -77,7 +77,7 @@ export default function App() {
 
   /** 카드·컬렉션 이미지의 서명 URL이 만료됐을 때 최신 상태를 다시 받는다 */
   const refreshSession = useCallback(async () => {
-    try { const s = await fetchSession(); if (s) setSession(s); } catch { /* 다음 조작에서 다시 시도 */ }
+    try { const s = await fetchSession(); if (s) setSession(s); return s; } catch { return null; /* 다음 조작에서 다시 시도 */ }
   }, [fetchSession]);
 
   const submitPhoto = async (photo: Blob, idempotencyKey: string, imageMode: ImageMode): Promise<string | null> => {
@@ -139,6 +139,7 @@ export default function App() {
       <CardPage
         session={session} onSession={setSession} onRegenerate={() => setScreen('photo')} onReplay={() => setScreen('reveal')}
         onCollection={() => { setFrom('card'); setScreen('collection'); }} onLogout={logout} onImageError={refreshSession}
+        onRefreshCard={async () => (await refreshSession())?.card ?? null}
       />
     );
     case 'collection': return <Collection session={session} onSession={setSession} onBack={() => setScreen(from === 'card' && session?.card ? 'card' : 'landing')} />;
