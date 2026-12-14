@@ -2,21 +2,18 @@ import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {createHmac} from 'node:crypto'
 import {createServer} from 'node:http'
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
-import {tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {readFileSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import {setTimeout as wait} from 'node:timers/promises'
 import test from 'node:test'
-import pg from 'pg'
-import EmbeddedPostgres from 'embedded-postgres'
+import {startDatabase} from '../database.ts'
 import * as schemas from '../../shared/schemas.ts'
 
 const profiles=JSON.parse(readFileSync('data/examples/players.json','utf8'))
 const photo=new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC','base64')],{type:'image/png'})
 const ports={pg:29161,rest:29162,gateway:29163,api:29164,worker:29165}
 const host=(port:number)=>'http://127.0.0.1:'+port
-const tokenKey=crypto.randomUUID(),password=crypto.randomUUID()
+const tokenKey=crypto.randomUUID()
 function serviceToken(){
  const encode=(v:unknown)=>Buffer.from(JSON.stringify(v)).toString('base64url')
  const body=encode({alg:'HS256',typ:'JWT'})+'.'+encode({role:'service_role',exp:Math.floor(Date.now()/1000)+3600})
@@ -24,9 +21,8 @@ function serviceToken(){
 }
 
 test('15 photo uploads, async workers, recovery, consent and signed collection via HTTP', {timeout:90000}, async()=>{
- const dir=mkdtempSync(join(tmpdir(),'nnn-http-'))
- const server=new EmbeddedPostgres({databaseDir:dir,port:ports.pg,user:'postgres',password,persistent:false,onLog:()=>{}})
- const pool=new pg.Pool({database:'postgres',port:ports.pg,user:'postgres',host:'127.0.0.1',password})
+ const database=await startDatabase('http',ports.pg)
+ const {pool}=database
  const objects=new Map<string,Buffer>()
  objects.set('runtime-assets/magick-0.0.47.wasm.gz',gzipSync(readFileSync('node_modules/@imagemagick/magick-wasm/dist/x86/magick.wasm')))
  let calls=0,failNext=false,cleanupUnavailable=true
@@ -112,14 +108,12 @@ test('15 photo uploads, async workers, recovery, consent and signed collection v
   return api('generation/create',{method:'POST',body:form},token)
  }
  try{
-  await server.initialise();await server.start()
-  await pool.query('create role anon;create role authenticated;create role service_role bypassrls')
   await pool.query(readFileSync('supabase/migrations/202612140001_core.sql','utf8'))
   for(const p of profiles)await pool.query('insert into players(id,number,name_key,profile) values($1,$2,$3,$4)',[p.id,p.playerNumber,p.normalizedName,p])
   await pool.query('update event_settings set enabled=true')
   await new Promise<void>(resolve=>gateway.listen(ports.gateway,'127.0.0.1',resolve))
   const binary=process.env.POSTGREST_BIN??'postgrest'
-  const rest=child(binary,[],{PGRST_DB_URI:'postgres://postgres:'+password+'@127.0.0.1:'+ports.pg+'/postgres',PGRST_DB_ANON_ROLE:'anon',PGRST_JWT_SECRET:tokenKey,PGRST_SERVER_PORT:String(ports.rest),PGRST_SERVER_HOST:'127.0.0.1'})
+  const rest=child(binary,[],{PGRST_DB_URI:database.connectionString,PGRST_DB_ANON_ROLE:'anon',PGRST_JWT_SECRET:tokenKey,PGRST_SERVER_PORT:String(ports.rest),PGRST_SERVER_HOST:'127.0.0.1'})
   await ready(ports.rest,rest)
   for(const role of ['api','worker'] as const){
    const edge=child('node_modules/.bin/deno',['run','--cached-only','--allow-env','--allow-read','--allow-net=127.0.0.1','--config=supabase/functions/deno.json','tests/host/edge.ts',role],{
@@ -171,6 +165,6 @@ test('15 photo uploads, async workers, recovery, consent and signed collection v
  }finally{
   for(const c of children)c.kill()
   gateway.closeAllConnections();gateway.close()
-  await pool.end();await server.stop();rmSync(dir,{recursive:true,force:true})
+  await database.stop()
  }
 })
