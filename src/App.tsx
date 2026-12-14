@@ -22,7 +22,8 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [job, setJob] = useState<Job | null>(null);
   const [from, setFrom] = useState<Screen>('landing');
-  const [allowOriginal, setAllowOriginal] = useState(false);
+  // 개발 서버에서만: ?original=1 로 AI 호출 없이 원본 사진 경로를 바로 리허설할 수 있다
+  const [allowOriginal, setAllowOriginal] = useState(() => import.meta.env.DEV && new URLSearchParams(location.search).has('original'));
   const refreshing = useRef<Promise<Session | null> | null>(null);
 
   /** 서버 상태 기준으로 화면 결정: 진행 중·미확인 작업 → 대기, 미개봉 카드 → 개봉, 카드 → 결과, 없음 → 사진 */

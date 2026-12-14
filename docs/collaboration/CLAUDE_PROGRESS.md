@@ -36,7 +36,8 @@ API 호출은 [공통 계약](../API_CONTRACT.md)과 `shared/schemas.ts`를 그�
 - CORS: `https://yum-sy.github.io`와 `http://localhost:5173` 출처가 허용됨을 응답 헤더로 확인
 - 등록된 테스트 선수 이름으로 `POST /player/verify` 200 → 세션 발급, 사진 등록 화면 진입, `0 / 3 CREATED` 표시 (동기화 전에는 같은 이름이 404였다)
 - 새로고침 후 `GET /player/card` 200 → 이름 재입력 없이 사진 등록 화면으로 복귀
-- 사진 업로드·생성·상태 조회·화보 이미지는 호출하지 않았다(생성 횟수 사용과 유료 호출은 팀장 확인 후 진행)
+- 원본 사진 모드(`imageMode=ORIGINAL`, 가상 이미지)로 `POST /generation/create` → 503 `SERVICE_PAUSED`(약 6초 후 응답). 화면에 "지금은 카드 생성이 잠시 중단되어 있습니다." 표시, 사진·동의 상태 유지, 생성 횟수 0회 유지
+- 그 뒤 구간(작업 접수, 상태 조회, 화보 이미지 합성·저장)은 서버의 생성 중지가 풀려야 확인할 수 있다. 중지 설정은 내가 바꾸지 않았다
 
 **Mock 모드:**
 
@@ -92,3 +93,4 @@ API 호출은 [공통 계약](../API_CONTRACT.md)과 `shared/schemas.ts`를 그�
 - `npm run dev` → `http://localhost:5173/nnn-2026-year-end/` (환경 변수가 없으면 Mock)
 - Mock 선수 이름: `테스트`, `홍길동` 등 가상 15명. 쿼리 `?fail=1`(생성 실패), `?complete=1`(컬렉션 완성), `?frame=…`, `?cond=…`
 - 디자인 검수: `/#gallery`, `/#gallery=all`, `/#gallery=fx`, `/#gallery=back`, `/#gallery=long`
+- 개발 서버 전용 `?original=1`: AI 호출 없이 원본 사진 경로를 바로 연다(운영 빌드에서는 동작하지 않음)
