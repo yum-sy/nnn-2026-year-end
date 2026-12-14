@@ -15,7 +15,7 @@ interface Props { session: Session | null; onSession: (s: Session) => void; onBa
 
 /** 전체 컬렉션 기념 이미지 (비공개·미생성 슬롯은 잠긴 칸으로만 표시) */
 async function collectionBlob(col: Col): Promise<Blob> {
-  const s = 0.4, cw = CARD_W * s, ch = CARD_H * s, gap = 28, cols = 5, rows = Math.ceil(col.slots.length / cols), head = 230, pad = 50;
+  const s = 0.4, cw = CARD_W * s, ch = CARD_H * s, gap = 28, cols = [5, 6, 7].find((k) => col.slots.length % k === 0) ?? 5 /* 마지막 줄이 비지 않는 열 수(21명이면 7열) */, rows = Math.ceil(col.slots.length / cols), head = 230, pad = 50;
   const out = document.createElement('canvas');
   out.width = pad * 2 + cols * cw + (cols - 1) * gap; out.height = head + rows * ch + (rows - 1) * gap + pad;
   const ctx = out.getContext('2d')!;
