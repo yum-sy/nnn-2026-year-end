@@ -10,8 +10,11 @@ import '@fontsource/noto-sans-kr/900.css';
 import './styles/global.css';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { RotateGate } from './components/RotateGate';
 import { installGuards } from './lib/guard';
+import { installViewport } from './lib/viewport';
 
 installGuards();
+installViewport();
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<><App /><RotateGate /></>);

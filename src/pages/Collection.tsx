@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Card, Collection as Col, Session } from '../model';
 import { CardCanvas } from '../components/CardCanvas';
 import { HoloCard } from '../components/HoloCard';
@@ -8,7 +8,7 @@ import { api, errorMessage } from '../features/api/client';
 import { Particles } from '../lib/animations/Particles';
 import { CARD_H, CARD_W, loadImage, renderCard } from '../lib/card-renderer';
 import { assertPortrait, withFreshPortrait } from '../lib/download';
-import { useCardFit } from '../lib/hooks';
+import { useCardFit, useGridFit } from '../lib/hooks';
 import logoGold from '../assets/logo-gold.png';
 
 interface Props { session: Session | null; onSession: (s: Session) => void; onBack: () => void }
@@ -53,6 +53,7 @@ export default function Collection({ session, onSession, onBack }: Props) {
   const [flipped, setFlipped] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [stage, size] = useCardFit<HTMLDivElement>();
+  const [gridArea, fit] = useGridFit<HTMLDivElement>(col?.slots.length ?? 0);
   const notify = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
   const { busy, run, previewEl } = useSaver(notify);
 
@@ -98,7 +99,7 @@ export default function Collection({ session, onSession, onBack }: Props) {
         </div>
         {col && (
           <>
-            <div className="grid">
+            <div className="grid-area" ref={gridArea}><div className="grid" style={{ '--cols': fit.cols, '--slot-w': `${fit.w}px`, '--grid-gap': `${fit.gap}px`, visibility: fit.w ? 'visible' : 'hidden' } as CSSProperties}>
               {col.slots.map((s) => s.card ? (
                 <button key={s.slot} className="slot" onClick={() => { setFlipped(false); setDetail(s.card); }} aria-label={`${s.card.player.nameKo} 카드 상세 보기`}>
                   <CardCanvas card={s.card} side="front" scale={0.3} onImageError={imageError} />
@@ -106,7 +107,7 @@ export default function Collection({ session, onSession, onBack }: Props) {
               ) : (
                 <div key={s.slot} className="slot is-locked" role="img" aria-label="잠긴 카드"><Pack locked /></div>
               ))}
-            </div>
+            </div></div>
             <div className="col-actions">
               {mine && (
                 <button className="btn btn-list" onClick={toggleMine}>
