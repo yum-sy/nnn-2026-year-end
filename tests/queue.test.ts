@@ -1,21 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
-import {tmpdir} from 'node:os'
-import {join} from 'node:path'
-import EmbeddedPostgres from 'embedded-postgres'
-import pg from 'pg'
+import {readFileSync} from 'node:fs'
+import {startDatabase} from './database.ts'
 import {draw} from '../shared/draw.ts'
 const profiles=JSON.parse(readFileSync('data/examples/players.json','utf8'))
 test('15 concurrent sessions, lease failure, atomic replacement and 45-success ceiling',async()=>{
- const dir=mkdtempSync(join(tmpdir(),'nnn-test-'))
- const password=crypto.randomUUID(),port=29147
- const server=new EmbeddedPostgres({databaseDir:dir,port,user:'postgres',password,persistent:false,onLog:()=>{}})
- const pool=new pg.Pool({database:'postgres',host:'127.0.0.1',port,user:'postgres',password,max:18})
+ const database=await startDatabase('queue',29147)
  try{
-  await server.initialise();await server.start()
-  const sql=(s:string,args:unknown[]=[])=>pool.query(s,args)
-  await sql('create role anon;create role authenticated;create role service_role')
+  const sql=(s:string,args:unknown[]=[])=>database.pool.query(s,args)
   await sql(readFileSync('supabase/migrations/202612140001_core.sql','utf8'))
   for(const p of profiles)await sql('insert into players(id,number,name_key,profile) values($1,$2,$3,$4)',[p.id,p.playerNumber,p.name,p])
   await sql('update event_settings set enabled=true')
@@ -119,5 +111,5 @@ test('15 concurrent sessions, lease failure, atomic replacement and 45-success c
     from pg_roles where rolname in ('anon','authenticated')`)
   for(const row of roles.rows)assert.deepEqual([row.read_profiles,row.write_counts,row.claim,row.sync],[false,false,false,false])
   assert.equal((await sql("select bool_and(relrowsecurity) as secured from pg_class where relname in ('players','generation_jobs','player_syncs','event_settings','request_limits','cleanup')")).rows[0].secured,true)
- }finally{await pool.end();await server.stop();rmSync(dir,{recursive:true,force:true})}
+ }finally{await database.stop()}
 })
