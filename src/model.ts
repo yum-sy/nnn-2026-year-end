@@ -62,6 +62,7 @@ export interface Job {
 }
 
 export interface Session {
+  allowedImageModes: ImageMode[];
   token: string;
   playerName: string;
   generationsUsed: number;

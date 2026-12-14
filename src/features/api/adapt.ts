@@ -48,6 +48,7 @@ export function toSession(w: PlayerStateWire, token: string, playerName: string)
   return {
     token,
     playerName,
+    allowedImageModes: w.allowedImageModes ?? ['AI', 'ORIGINAL'],
     generationsUsed: w.generationCount,
     generationsMax: w.generationCount + w.remainingGenerations,
     activeJobId: w.activeJobId,
