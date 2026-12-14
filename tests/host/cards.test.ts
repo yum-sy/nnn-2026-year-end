@@ -110,6 +110,7 @@ test('15 photo uploads, async workers, recovery, consent and signed collection v
  try{
   await pool.query(readFileSync('supabase/migrations/202612140001_core.sql','utf8'))
   await pool.query(readFileSync('supabase/migrations/202612150002_event_ai.sql','utf8'))
+  await pool.query(readFileSync('supabase/migrations/202612150003_generation_limits.sql','utf8'))
   for(const p of profiles)await pool.query('insert into players(id,number,name_key,profile) values($1,$2,$3,$4)',[p.id,p.playerNumber,p.normalizedName,p])
   await pool.query('update event_settings set enabled=true')
   await new Promise<void>(resolve=>gateway.listen(ports.gateway,'127.0.0.1',resolve))

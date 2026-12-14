@@ -1,3 +1,4 @@
+import { MAX_GENERATIONS } from '../../../shared/constants';
 /**
  * Mock 전송 계층 — 실제 API와 같은 경로·같은 응답 형식(shared/schemas.ts)을 브라우저 안에서 흉내 낸다.
  * 컨디션·프레임·능력치 추첨은 서버와 동일한 shared/draw.ts 를 그대로 사용한다.
@@ -126,7 +127,7 @@ function stateWire(store: Store, i: number) {
   advance(store, i);
   const st = stateOf(store, i);
   const active = st.job && (st.job.status === 'QUEUED' || st.job.status === 'PROCESSING') ? st.job.id : null;
-  return { currentCard: st.card, generationCount: st.count, remainingGenerations: 3 - st.count, collectionVisibility: st.visible, activeJobId: active };
+  return { currentCard: st.card, generationCount: st.count, remainingGenerations: MAX_GENERATIONS - st.count, collectionVisibility: st.visible, activeJobId: active };
 }
 function auth(token?: string | null) {
   const m = /^mock\.(\d+)$/.exec(token ?? '');
@@ -230,7 +231,7 @@ export const mockTransport: Transport = async (method, path, init = {}) => {
     const job = st.job;
     if (!job || job.id !== new URLSearchParams(query).get('jobId')) return fail('NOT_FOUND');
     return {
-      ...jobWire(job), generationCount: st.count, remainingGenerations: 3 - st.count,
+      ...jobWire(job), generationCount: st.count, remainingGenerations: MAX_GENERATIONS - st.count,
       card: job.status === 'SUCCEEDED' && st.card?.id === job.id ? st.card : null,
       error: job.status === 'FAILED' ? { errorCode: 'IMAGE_GENERATION_FAILED', message: 'IMAGE_GENERATION_FAILED', retryable: false } : null,
     };
@@ -242,7 +243,7 @@ export const mockTransport: Transport = async (method, path, init = {}) => {
     advance(store, i);
     if (st.job && st.job.key === rkey) return jobWire(st.job); // 같은 요청의 재전송 → 같은 작업
     if (st.job && (st.job.status === 'QUEUED' || st.job.status === 'PROCESSING')) fail('GENERATION_IN_PROGRESS');
-    if (st.count >= 3) fail('GENERATION_LIMIT_REACHED');
+    if (st.count >= MAX_GENERATIONS) fail('GENERATION_LIMIT_REACHED');
     if (st.card && form.get('replacementConfirmed') !== 'true') fail('REPLACEMENT_CONFIRMATION_REQUIRED');
     const photo = form.get('photo');
     if (!(photo instanceof Blob) || !photo.size) return fail('INVALID_IMAGE');

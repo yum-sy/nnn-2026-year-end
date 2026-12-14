@@ -142,7 +142,7 @@ export default function Photo({ session, allowOriginal, onSubmit, onBack }: Prop
         <button className="btn btn-primary" onClick={submit} disabled={cameraOpen || !photo || !consent || state !== 'idle' || left <= 0}>
           {state === 'uploading' ? <><Spinner /> 업로드 중…</> : '위 사진으로 생성하기'}
         </button>
-        <p className="fine">{left > 0 ? `${left} CHANCE${left > 1 ? 'S' : ''} LEFT · 사진은 10MB 이하로 자동 최적화됩니다.` : '카드 생성 횟수(3회)를 모두 사용했습니다.'}</p>
+        <p className="fine">{left > 0 ? `${left} CHANCE${left > 1 ? 'S' : ''} LEFT · 사진은 10MB 이하로 자동 최적화됩니다.` : '카드 생성 횟수를 모두 사용했습니다.'}</p>
       </div>}
     </main>
   );

@@ -3,7 +3,7 @@ import {db,env,value,publicCard} from '../_shared/db.ts'
 import {issue,subject} from '../_shared/session.ts'
 import {sanitize} from './photo.ts'
 import {createFields,verifyRequest,visibilityRequest} from '../../../shared/schemas.ts'
-import {normalizeName} from '../../../shared/constants.ts'
+import {MAX_GENERATIONS,normalizeName} from '../../../shared/constants.ts'
 import {draw} from '../../../shared/draw.ts'
 const codes:Record<string,number>={INVALID_REQUEST:400,PLAYER_NOT_FOUND:404,PLAYER_DISABLED:403,INVALID_IMAGE:400,IMAGE_TOO_LARGE:413,CONSENT_REQUIRED:400,SESSION_EXPIRED:401,GENERATION_LIMIT_REACHED:409,GENERATION_IN_PROGRESS:409,REPLACEMENT_CONFIRMATION_REQUIRED:409,RATE_LIMITED:429,SERVICE_PAUSED:503,IMAGE_GENERATION_FAILED:502,STORAGE_FAILED:503,INTERNAL_ERROR:500,NOT_FOUND:404}
 const problem=(code:string)=>({errorCode:code,message:code,retryable:['RATE_LIMITED','STORAGE_FAILED','INTERNAL_ERROR'].includes(code)})
@@ -58,7 +58,7 @@ Deno.serve(async req=>{
    if(!j)throw Error('NOT_FOUND')
    const owner=Array.isArray(j.owner)?j.owner[0]:j.owner
    if(owner.enabled!=='true')throw Error('PLAYER_DISABLED')
-   return send({...job(j),generationCount:owner.count,remainingGenerations:3-owner.count,card:j.status==='SUCCEEDED'&&owner.card?.id===j.id?await publicCard(owner.card):null,error:j.error?problem(j.error):null})
+   return send({...job(j),generationCount:owner.count,remainingGenerations:MAX_GENERATIONS-owner.count,card:j.status==='SUCCEEDED'&&owner.card?.id===j.id?await publicCard(owner.card):null,error:j.error?problem(j.error):null})
   }
   let query=db.from('players').select('*,generation_jobs(id)').in('generation_jobs.status',['QUEUED','PROCESSING'])
   if(verify){
@@ -70,7 +70,7 @@ Deno.serve(async req=>{
   const p=await value(query.maybeSingle())
   if(!p)throw Error('PLAYER_NOT_FOUND')
   if(!p.profile.enabled)throw Error('PLAYER_DISABLED')
-  const counts={generationCount:p.count,remainingGenerations:3-p.count}
+  const counts={generationCount:p.count,remainingGenerations:MAX_GENERATIONS-p.count}
   if(verify||route==='GET /player/card'){
    const [allowedImageModes,currentCard]=await Promise.all([imageModes(),publicCard(p.card)])
    return send({...counts,allowedImageModes,currentCard,collectionVisibility:p.visible,activeJobId:p.generation_jobs[0]?.id??null,...(verify?{playerId:p.id,displayName:p.profile.name,sessionToken:await issue(p.id,env('SESSION_SECRET'))}:{})})

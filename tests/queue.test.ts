@@ -4,11 +4,12 @@ import {readFileSync} from 'node:fs'
 import {startDatabase} from './database.ts'
 import {draw} from '../shared/draw.ts'
 const profiles=JSON.parse(readFileSync('data/examples/players.json','utf8'))
-test('15 concurrent sessions, lease failure, atomic replacement and 45-success ceiling',async()=>{
+test('15 concurrent sessions, lease failure, atomic replacement and 75-success ceiling',async()=>{
  const database=await startDatabase('queue',29147)
  try{
   const sql=(s:string,args:unknown[]=[])=>database.pool.query(s,args)
   await sql(readFileSync('supabase/migrations/202612140001_core.sql','utf8'))
+  await sql(readFileSync('supabase/migrations/202612150003_generation_limits.sql','utf8'))
   for(const p of profiles)await sql('insert into players(id,number,name_key,profile) values($1,$2,$3,$4)',[p.id,p.playerNumber,p.name,p])
   await sql('update event_settings set enabled=true')
   const submit=async(p:typeof profiles[number],key=crypto.randomUUID(),mode:'AI'|'ORIGINAL'='AI')=>{
@@ -17,7 +18,7 @@ test('15 concurrent sessions, lease failure, atomic replacement and 45-success c
   }
   const claim=async()=>(await sql('select * from claim_job()')).rows[0]
   const finish=async(j:{id:string,attempts:number},err:string|null=null)=>(await sql('select finish_job($1,$2,$3) ok',[j.id,j.attempts,err])).rows[0].ok
-  for(let round=1;round<=3;round++){
+  for(let round=1;round<=5;round++){
    const keys=profiles.map(()=>crypto.randomUUID())
    const jobs=await Promise.all(profiles.map((p,i)=>submit(p,keys[i])))
    assert.equal(new Set(jobs.map(j=>j.id)).size,15)
@@ -41,8 +42,8 @@ test('15 concurrent sessions, lease failure, atomic replacement and 45-success c
    }
   }
   await assert.rejects(submit(profiles[0]),/GENERATION_LIMIT_REACHED/)
-  assert.equal((await sql("select count(*)::int total from generation_jobs where status='SUCCEEDED'")).rows[0].total,45)
-  assert.equal((await sql("select count(*)::int total from players where count=3 and card->>'generationNumber'='3'")).rows[0].total,15)
+  assert.equal((await sql("select count(*)::int total from generation_jobs where status='SUCCEEDED'")).rows[0].total,75)
+  assert.equal((await sql("select count(*)::int total from players where count=5 and card->>'generationNumber'='5' and card->>'cardSerial' like '%-05'")).rows[0].total,15)
   await sql(readFileSync('supabase/migrations/202612140005_player_sync.sql','utf8'))
   const batch=JSON.parse(readFileSync('data/examples/players.example.json','utf8'))
   const sync=async(b)=> (await sql('select sync_profiles($1) as result',[b])).rows[0].result

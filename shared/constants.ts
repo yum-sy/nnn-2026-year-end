@@ -1,3 +1,4 @@
+export const MAX_GENERATIONS = 5
 export const groups = {
  shooting:['threePoint','midRange','freeThrow'], finishing:['layup','insideScoring','driving'],
  playmaking:['passing','ballHandling','courtVision'], defense:['perimeterDefense','steal','block'],

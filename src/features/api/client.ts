@@ -68,7 +68,7 @@ export const ERROR_MESSAGES: Record<ApiErrorCode, string> = {
   UNSUPPORTED_FORMAT: '지원하지 않는 이미지 형식입니다. JPG 또는 PNG 사진을 사용해 주세요.',
   CONSENT_REQUIRED: '사진 사용에 동의해야 카드를 만들 수 있습니다.',
   SESSION_EXPIRED: '세션이 만료되었습니다. 이름을 다시 입력해 주세요.',
-  GENERATION_LIMIT_REACHED: '카드 생성 횟수(3회)를 모두 사용했습니다.',
+  GENERATION_LIMIT_REACHED: '카드 생성 횟수를 모두 사용했습니다.',
   GENERATION_IN_PROGRESS: '이미 생성 중인 카드가 있습니다. 진행 중인 작업으로 이동합니다.',
   REPLACEMENT_CONFIRMATION_REQUIRED: '현재 카드를 교체하려면 재생성 확인이 필요합니다.',
   RATE_LIMITED: '요청이 많아 잠시 대기 중입니다. 잠시 후 다시 시도해 주세요.',
