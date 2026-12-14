@@ -131,16 +131,16 @@ export default function Photo({ session, allowOriginal, onSubmit, onBack }: Prop
         {allowOriginal && canAI && canOriginal && (
           <label className="consent is-alt">
             <input type="checkbox" checked={original} disabled={state !== 'idle'} onChange={e => { setOriginal(e.target.checked); setConsentedMode(null); request.current = null; }} />
-            <span>원본 사진 모드 사용</span>
+            <span>AI 보정 없이 이 사진 그대로 만들기</span>
           </label>
         )}
         <label className="consent">
           <input type="checkbox" checked={consent} disabled={state !== 'idle'} onChange={e => setConsentedMode(e.target.checked ? mode : null)} />
-          <span>{mode === 'ORIGINAL' ? '첨부한 원본 사진을 카드에 사용하는 데 동의합니다.' : '첨부한 사진이 AI 선수 이미지 생성에 사용되는 것에 동의합니다.'}</span>
+          <span>{mode === 'ORIGINAL' ? '첨부한 사진을 카드에 사용하는 데 동의합니다.' : '첨부한 사진이 AI 선수 이미지 생성에 사용되는 것에 동의합니다.'}</span>
         </label>
         {error && <p className="field-error" role="alert">{error}</p>}
         <button className="btn btn-primary" onClick={submit} disabled={cameraOpen || !photo || !consent || state !== 'idle' || left <= 0}>
-          {state === 'uploading' ? <><Spinner /> 업로드 중…</> : mode === 'ORIGINAL' ? '위 사진으로 생성하기' : '레전더리 카드 생성'}
+          {state === 'uploading' ? <><Spinner /> 업로드 중…</> : '위 사진으로 생성하기'}
         </button>
         <p className="fine">{left > 0 ? `${left} CHANCE${left > 1 ? 'S' : ''} LEFT · 사진은 10MB 이하로 자동 최적화됩니다.` : '카드 생성 횟수(3회)를 모두 사용했습니다.'}</p>
       </div>}

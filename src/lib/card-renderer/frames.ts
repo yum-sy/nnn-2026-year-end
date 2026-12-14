@@ -194,12 +194,13 @@ export function drawFrameOrnaments(ctx: Ctx, f: FrameSpec, c: ConditionSpec) {
         for (let k = 0; k < 9; k++) {
           const a = (Math.PI / 2) * (k / 8), len = k % 2 ? 250 : 330;
           poly(ctx, [[Math.cos(a - 0.035) * 110, Math.sin(a - 0.035) * 110], [Math.cos(a) * len, Math.sin(a) * len], [Math.cos(a + 0.035) * 110, Math.sin(a + 0.035) * 110]]);
-          ctx.fillStyle = linear(ctx, 0, 0, Math.cos(a) * len, Math.sin(a) * len, [f.secondary, rgba(f.primary, 0.9), rgba(f.primary, 0)]);
+          ctx.fillStyle = linear(ctx, 0, 0, Math.cos(a) * len, Math.sin(a) * len, [rgba(f.secondary, 0.7), rgba(f.primary, 0.55), rgba(f.primary, 0)]);
           ctx.fill();
         }
-        ctx.beginPath(); ctx.arc(0, 0, 104, 0, Math.PI / 2); ctx.lineTo(0, 0); ctx.closePath();
-        ctx.fillStyle = radial(ctx, 0, 0, 104, [[0, '#fff'], [0.5, f.secondary], [1, f.primary]]);
-        ctx.shadowColor = f.primary; ctx.shadowBlur = 30; ctx.fill();
+        // 모서리 원판: 흰 중심과 번짐을 줄여 다른 금속 장식과 밝기를 맞춘다
+        ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI / 2); ctx.lineTo(0, 0); ctx.closePath();
+        ctx.fillStyle = radial(ctx, 0, 0, 92, [[0, f.secondary], [0.55, f.primary], [1, rgba(f.primary, 0.75)]]);
+        ctx.shadowColor = f.primary; ctx.shadowBlur = 14; ctx.globalAlpha = 0.85; ctx.fill(); ctx.globalAlpha = 1;
         ctx.restore();
       }
     }

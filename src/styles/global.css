@@ -178,7 +178,8 @@ input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-ca
 .scanner-ring.r2 { inset: 9%; border-top-color: var(--gold-light); animation-duration: 3.4s; animation-direction: reverse; }
 @keyframes pulse { 0%, 100% { opacity: 0.75; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.03); } }
 .steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0; width: 100%; }
-.steps li { flex: 1; font-size: 11.5px; color: #5d6270; padding-top: 10px; border-top: 3px solid #2a2d38; }
+/* 단계 이름은 줄바꿈하지 않는다: 칸 폭을 글자 길이에 맞추고 남는 폭만 똑같이 나눈다 */
+.steps li { flex: 1 1 auto; white-space: nowrap; font-size: clamp(10.5px, 3.4vw, 11.5px); color: #5d6270; padding-top: 10px; border-top: 3px solid #2a2d38; }
 .steps li.is-done { color: var(--silver); border-color: var(--gold-deep); }
 .steps li.is-now { color: var(--gold-light); border-color: var(--gold); font-weight: 700; }
 

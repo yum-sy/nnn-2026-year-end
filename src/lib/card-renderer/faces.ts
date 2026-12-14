@@ -52,7 +52,11 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBit
   layer.width = Math.round(W * scale); layer.height = Math.round(PHOTO_H * scale);
   const lx = layer.getContext('2d')!;
   lx.scale(scale, scale);
-  if (img && !(typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap)) cover(lx, img, 0, 0, W, PHOTO_H);
+  if (img && !(typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap)) {
+    // 인물을 오리지 못한 화보: 사진 배경이 프레임 색과 따로 놀지 않게 가장자리를 프레임 색으로 덮는다
+    cover(lx, img, 0, 0, W, PHOTO_H);
+    lx.fillStyle = radial(lx, W / 2, 520, 900, [[0, rgba(f.deep, 0)], [0.45, rgba(f.deep, 0.12)], [1, rgba(f.deep, 0.78)]]); lx.fillRect(0, 0, W, PHOTO_H);
+  }
   else { lx.fillStyle = radial(lx, W / 2, 500, 900, [[0, f.dark], [1, f.deep]]); lx.fillRect(0, 0, W, PHOTO_H); }
   lx.fillStyle = radial(lx, 130, 240, 460, [[0, 'rgba(0,0,0,.62)'], [1, 'rgba(0,0,0,0)']]); lx.fillRect(0, 0, W, PHOTO_H);
   lx.fillStyle = radial(lx, W - 150, 180, 340, [[0, 'rgba(0,0,0,.5)'], [1, 'rgba(0,0,0,0)']]); lx.fillRect(0, 0, W, PHOTO_H);
@@ -186,7 +190,7 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   const pt = (i: number, k: number) => { const a = -Math.PI / 2 + (i * Math.PI) / 3; return [rx + Math.cos(a) * rad * k, ry + Math.sin(a) * rad * k]; };
   for (const k of [1, 0.75, 0.5, 0.25]) { poly(ctx, MAIN_STATS.map((_, i) => pt(i, k))); ctx.strokeStyle = `rgba(255,255,255,${k === 1 ? 0.4 : 0.14})`; ctx.lineWidth = k === 1 ? 2 : 1.5; ctx.stroke(); }
   MAIN_STATS.forEach((_, i) => { poly(ctx, [[rx, ry], pt(i, 1)], false); ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.stroke(); });
-  const vals = MAIN_STATS.map((m) => Math.max(0.2, Math.min(1, ((card.stats[m.key] ?? 90) - 50) / 49)));
+  const vals = MAIN_STATS.map((m) => Math.max(0.22, Math.min(1, ((card.stats[m.key] ?? 90) - 68) / 31)) /* 68~99 구간을 펼쳐 선수별 차이가 보이게 한다 */);
   poly(ctx, vals.map((v, i) => pt(i, v)));
   ctx.fillStyle = rgba(f.primary, 0.42); ctx.fill();
   ctx.shadowColor = f.primary; ctx.shadowBlur = 18; ctx.strokeStyle = f.secondary; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.stroke(); ctx.shadowBlur = 0;
