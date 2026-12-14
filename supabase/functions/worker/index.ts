@@ -1,5 +1,5 @@
 import {db,env,value} from '../_shared/db.ts'
-import {editPortrait} from './portrait.ts'
+import {editPortrait,cardPortraitDirection} from './portrait.ts'
 async function cleanImages(){
  const pending=await value(db.from('cleanup').select('*').limit(8))
  await Promise.all((pending??[]).map(async item=>{
@@ -16,7 +16,7 @@ async function run(){
   if(!photo)throw Error()
   if(j.snapshot.imageMode==='AI'){
    err='IMAGE_GENERATION_FAILED'
-   const result=await editPortrait(photo,j.snapshot.direction,j.attempts,env('OPENAI_IMAGE_MODEL'),env('OPENAI_API_KEY'))
+   const result=await editPortrait(photo,cardPortraitDirection(j.snapshot),j.attempts,env('OPENAI_IMAGE_MODEL'),env('OPENAI_API_KEY'))
    if('retryAt' in result){
     await value(db.from('generation_jobs').update({status:'QUEUED',available:result.retryAt.toISOString()}).eq('id',j.id).eq('status','PROCESSING').eq('attempts',j.attempts))
     return
