@@ -45,6 +45,11 @@ test('session, job and collection responses', () => {
   const s = toSession(playerState.parse({ currentCard: wire(0, 2), generationCount: 2, remainingGenerations: 1, collectionVisibility: true, activeJobId: null }), 'tok', '이름')
   assert.deepEqual([s.generationsUsed, s.generationsMax, s.isPublic, s.card?.generationIndex], [2, 3, true, 2])
   const empty = toSession({ currentCard: null, generationCount: 0, remainingGenerations: 3, collectionVisibility: false, activeJobId: '10000000-0000-4000-8000-000000000001' }, 'tok', '이름')
+  assert.deepEqual(empty.allowedImageModes, ['AI', 'ORIGINAL'])
+  for (const allowedImageModes of [[], ['ORIGINAL'], ['AI'], ['AI','ORIGINAL']] as const) {
+    const state = {currentCard:null, generationCount:0, remainingGenerations:3, collectionVisibility:false, activeJobId:null, allowedImageModes:[...allowedImageModes]}
+    assert.deepEqual(toSession(state, 'token', '선수').allowedImageModes, allowedImageModes)
+  }
   assert.equal(empty.card, null)
   assert.equal(empty.activeJobId, '10000000-0000-4000-8000-000000000001')
 

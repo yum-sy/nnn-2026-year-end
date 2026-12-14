@@ -99,7 +99,10 @@ export default function App() {
       // 이미 생성 중인 작업이 있으면 새 요청 없이 그 작업으로 복귀
       if (isCode(e, 'GENERATION_IN_PROGRESS')) { await resume(); return null; }
       if (isCode(e, 'SESSION_EXPIRED', 'PLAYER_NOT_FOUND', 'PLAYER_DISABLED')) { logout(); return null; }
-      if (isCode(e, 'IMAGE_GENERATION_FAILED', 'SERVICE_PAUSED', 'RATE_LIMITED')) setAllowOriginal(true);
+      if (isCode(e, 'IMAGE_GENERATION_FAILED', 'SERVICE_PAUSED', 'RATE_LIMITED')) {
+        setAllowOriginal(true);
+        await refreshSession();
+      }
       return errorMessage(e);
     }
   };

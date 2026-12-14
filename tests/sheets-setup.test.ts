@@ -57,6 +57,10 @@ test('template creates five linked sheets and refresh preserves manager-entered 
  const {ctx,sheets,mutations}=setupHarness()
  ctx.setupTemplate()
  assert.equal(sheets.size,5)
+ for(const col of [4,9]){
+  const icons=sheets.get('시그니처')!.rules.get([2,col,15,1].join(','))!.split(',')
+  for(const id of ['basketball','cheers','humor','wall'])assert.ok(icons.includes(id))
+ }
  for(const s of sheets.values()){
   assert.deepEqual(s.frozen(),[1,2]);assert.ok(s.getFilter())
   assert.deepEqual(s.getRange(2,1,15).getValues().flat(),Array.from({length:15},(_,i)=>i+1))

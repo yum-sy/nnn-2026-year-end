@@ -2,18 +2,28 @@ name: Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  deploy:
+  verify:
     runs-on: ubuntu-latest
-    environment: github-pages
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: nnn-ci-fixture-only
+          POSTGRES_DB: nnn_queue_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nnn_queue_test"
+          --health-interval 2s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,16 +31,42 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Prepare isolated PostgreSQL fixtures
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGUSER: postgres
+          PGPASSWORD: nnn-ci-fixture-only
+        run: |
+          psql -d nnn_queue_test -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated; create role service_role bypassrls'
+          createdb nnn_http_test
+          echo "NNN_CI_POSTGRES_PORT=$PGPORT" >> "$GITHUB_ENV"
       - run: npm test
       - run: gzip -c node_modules/@imagemagick/magick-wasm/dist/x86/magick.wasm > supabase/functions/api/magick.wasm.gz
       - run: npx deno check --config supabase/functions/deno.json supabase/functions/{api,worker,sync-players}/index.ts
       - run: npx deno test --allow-read --allow-env --config supabase/functions/deno.json tests/edge
+      - name: Install pinned PostgREST for the local HTTP rehearsal
+        run: |
+          archive=postgrest-v16.8-linux-static-x86-64.tar.xz
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/$archive" "https://github.com/PostgREST/postgrest/releases/download/v16.8/$archive"
+          echo "b71a3d14938c9539d04080d14ecfb21bf2ee010feb8f20261abd38eabcaf2fac  $RUNNER_TEMP/$archive" | sha256sum --check
+          tar -xJf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" postgrest
+          echo "POSTGREST_BIN=$RUNNER_TEMP/postgrest" >> "$GITHUB_ENV"
+      - run: npm run test:http
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    steps:
       - uses: actions/deploy-pages@v4
