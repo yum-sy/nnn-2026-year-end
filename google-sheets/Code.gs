@@ -19,7 +19,7 @@ function refreshIconChoices(){
  const sheet=SpreadsheetApp.getActive().getSheetByName('시그니처');
  if(!sheet||JSON.stringify(sheet.getRange(1,1,1,HEAD[3].length).getValues()[0])!==JSON.stringify(HEAD[3]))throw Error('시그니처 헤더 확인');
  const rule=SpreadsheetApp.newDataValidation().requireValueInList(ICON_IDS.concat(ICON_ALIASES),true).setAllowInvalid(false).build();
- for(const column of [4,9])sheet.getRange(2,column,15,1).setDataValidation(rule);
+ for(const column of [4,9])sheet.getRange(2,column,21,1).setDataValidation(rule);
 }
 function setupTemplate(){
  const book=SpreadsheetApp.getActive();
@@ -31,18 +31,18 @@ function setupTemplate(){
  book.rename('NNN 2026 - PLAYER DATABASE');
  TABS.forEach((name,i)=>{
   const s=book.getSheetByName(name)||book.insertSheet(name), fresh=!s.getLastRow(), cols=HEAD[i].length;
-  const range=(col,width=1)=>s.getRange(2,col,15,width);
+  const range=(col,width=1)=>s.getRange(2,col,21,width);
   if(fresh){
    s.getRange(1,1,1,cols).setValues([HEAD[i]]);
-   range(1).setValues(Array.from({length:15},(_,k)=>[k+1]));
+   range(1).setValues(Array.from({length:21},(_,k)=>[k+1]));
    if(i===0){range(8).insertCheckboxes().setValue(true);range(9).setValue('DRAFT');range(4).setNumberFormat('@');}
   }
   range(1).setNumberFormat('00');
   s.setFrozenRows(1);s.setFrozenColumns(2);
   s.getRange(1,1,1,cols).setBackground('#18324a').setFontColor('#ffffff').setFontWeight('bold').setWrap(true);
   s.setRowHeight(1,48);s.setColumnWidths(1,cols,i===1||i===4?170:105);s.setColumnWidth(1,95);
-  s.getRange(2,1,15,cols).setWrap(true).setVerticalAlignment('middle');s.setRowHeights(2,15,44);
-  if(!s.getFilter())s.getRange(1,1,16,cols).createFilter();
+  s.getRange(2,1,21,cols).setWrap(true).setVerticalAlignment('middle');s.setRowHeights(2,21,44);
+  if(!s.getFilter())s.getRange(1,1,22,cols).createFilter();
   function list(c,values){range(c).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(values,true).setAllowInvalid(false).build());}
   function protect(r){
    r.setBackground('#e8eef1');
@@ -50,7 +50,7 @@ function setupTemplate(){
    if(!s.getProtections(SpreadsheetApp.ProtectionType.RANGE).some(p=>p.getDescription()===tag))r.protect().setDescription(tag).setWarningOnly(true);
   }
   protect(range(1));
-  if(i>0){range(2).setFormulaR1C1('=IFERROR(VLOOKUP(RC1,\'선수 기본 정보\'!R2C1:R16C2,2,FALSE)&"","")');protect(range(2));}
+  if(i>0){range(2).setFormulaR1C1('=IFERROR(VLOOKUP(RC1,\'선수 기본 정보\'!R2C1:R22C2,2,FALSE)&"","")');protect(range(2));}
   if(i===0){list(5,POS);list(6,POS);list(9,REVIEW);range(10).setNumberFormat('yyyy-mm-dd hh:mm');protect(range(10));s.setColumnWidth(10,160);}
   if(i===2){
    range(3,18).setDataValidation(SpreadsheetApp.newDataValidation().requireFormulaSatisfied('=AND(ISNUMBER(C2),C2=INT(C2),C2>=1,C2<=99)').setAllowInvalid(false).build());
@@ -60,7 +60,7 @@ function setupTemplate(){
   }
   if(i===4){list(4,FX);list(10,KIT);s.setColumnWidth(3,320);}
   const optional=[[2,3,5,9],[],[],[5,10],[]][i];
-  s.getRange(1,1,1,cols).setNotes([HEAD[i].map((h,c)=>c===0?'01~15 고정 연결 번호':i>0&&c===1||i===2&&c>=20||i===0&&c===9?'자동 계산 또는 기록':i===1?'팀장 작성용 비공개 메모':optional.includes(c)?'선택 입력':'검수 완료 전 필수 입력')]);
+  s.getRange(1,1,1,cols).setNotes([HEAD[i].map((h,c)=>c===0?'01~21 고정 연결 번호':i>0&&c===1||i===2&&c>=20||i===0&&c===9?'자동 계산 또는 기록':i===1?'팀장 작성용 비공개 메모':optional.includes(c)?'선택 입력':'검수 완료 전 필수 입력')]);
  });
  refreshIconChoices();
  onOpen();
@@ -68,10 +68,10 @@ function setupTemplate(){
 function onEdit(e){
  if(!e||!e.range)return;
  const s=e.range.getSheet(),i=TABS.indexOf(s.getName());if(i<0||e.range.getLastRow()<2)return;
- const start=Math.max(2,e.range.getRow()),end=Math.min(16,e.range.getLastRow());if(end<start)return;
+ const start=Math.max(2,e.range.getRow()),end=Math.min(22,e.range.getLastRow());if(end<start)return;
  const ids=s.getRange(start,1,end-start+1,1).getValues().flat().map(Number);
  const base=e.source.getSheetByName(TABS[0]);if(!base)return;
- base.getRange(2,1,15,1).getValues().forEach(([n],k)=>{if(ids.includes(Number(n)))base.getRange(k+2,10).setValue(new Date());});
+ base.getRange(2,1,21,1).getValues().forEach(([n],k)=>{if(ids.includes(Number(n)))base.getRange(k+2,10).setValue(new Date());});
 }
 function assemble(tables,all,comparisons){
  const errors=[],players=[],names=new Set();
@@ -80,7 +80,7 @@ function assemble(tables,all,comparisons){
   rows.forEach((row,k)=>{
    if(!row.some(v=>v!==''&&v!==null))return;
    const id=Number(row[0]);
-   if(!Number.isInteger(id)||id<1||id>15||map.has(id))errors.push(TABS[i]+' '+(k+2)+'행 선수 고유번호 중복 또는 범위 오류');
+   if(!Number.isInteger(id)||id<1||id>21||map.has(id))errors.push(TABS[i]+' '+(k+2)+'행 선수 고유번호 중복 또는 범위 오류');
    else map.set(id,{row,k:k+2});
   });return map;
  });
@@ -191,7 +191,7 @@ function setupSimpleRoster(){
  const old=TABS.map(n=>book.getSheetByName(n).getDataRange().getValues().slice(1));
  const [input,calc,final]=SIMPLE.map(n=>book.insertSheet(n));
  const heads=[['번호','이름','포지션','농구 시그니처','재미 시그니처','선수 설명',...AREAS,'승인'],['번호',...HEAD[2].slice(2,20)],['번호','이름','포지션','농구 시그니처','재미 시그니처','선수 설명',...AREAS,'상태']];
- const rows=Array.from({length:15},(_,i)=>{
+ const rows=Array.from({length:21},(_,i)=>{
   const [b,,a,k,e]=old.map(t=>t.find(r=>Number(r[0])===i+1)||[]);
   return [i+1,b[1]||'',b[4]||'',k[6]||k[2]||'',k[11]||k[7]||'',e[2]||'',...AREAS.map((_,g)=>{
    const v=a.slice(2+3*g,5+3*g);if(v.length!==3||!v.every(Number.isFinite))return '';
@@ -200,17 +200,17 @@ function setupSimpleRoster(){
  });
  [input,calc,final].forEach((s,i)=>{
   s.getRange(1,1,1,heads[i].length).setValues([heads[i]]).setBackground('#17364a').setFontColor('#ffffff').setFontWeight('bold');
-  s.setFrozenRows(1);s.setFrozenColumns(1);s.getRange('A2:A16').setNumberFormat('00');
-  s.setColumnWidth(1,56);s.setRowHeights(2,15,42);
+  s.setFrozenRows(1);s.setFrozenColumns(1);s.getRange('A2:A22').setNumberFormat('00');
+  s.setColumnWidth(1,56);s.setRowHeights(2,21,42);
  });
- input.getRange('M2:M16').insertCheckboxes();input.getRange('A2:M16').setValues(rows);
- input.getRange('C2:C16').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(POS,true).setAllowInvalid(false).build());
- input.getRange('G2:L16').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(GRADES,true).setAllowInvalid(false).build());
+ input.getRange('M2:M22').insertCheckboxes();input.getRange('A2:M22').setValues(rows);
+ input.getRange('C2:C22').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(POS,true).setAllowInvalid(false).build());
+ input.getRange('G2:L22').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(GRADES,true).setAllowInvalid(false).build());
  input.getRange('D1:F1').setNotes([['예: 속공 때 빈 동료를 찾아 정확히 패스한다.','예: 타임아웃마다 간식을 챙긴다.','예: 코트 전체를 보며 공격 속도를 조절하는 가드.']]);
- [input,final].forEach(s=>{s.setColumnWidths(4,3,245);s.getRange('D2:F16').setWrap(true)});
+ [input,final].forEach(s=>{s.setColumnWidths(4,3,245);s.getRange('D2:F22').setWrap(true)});
  const lookup=GRADES.map((g,i)=>'"'+g+'",'+POINTS[i]).join(',');
  const builds=[],outputs=[];
- for(let r=2;r<=16;r++){
+ for(let r=2;r<=22;r++){
   const ref=c=>"'선수 입력'!"+c+r;
   builds.push(['='+ref('A'),...Array.from({length:18},(_,k)=>{
    const c=ref(String.fromCharCode(71+Math.floor(k/3)));
@@ -218,7 +218,7 @@ function setupSimpleRoster(){
   })]);
   outputs.push([...Array.from({length:12},(_,k)=>'=IF('+ref(String.fromCharCode(65+k))+'="","",'+ref(String.fromCharCode(65+k))+')'),'=IF(COUNTA(\'선수 입력\'!B'+r+':L'+r+')<11,"입력 중",IF('+ref('M')+',"승인 완료","승인 대기"))']);
  }
- calc.getRange('A2:S16').setFormulas(builds);final.getRange('A2:M16').setFormulas(outputs);
+ calc.getRange('A2:S22').setFormulas(builds);final.getRange('A2:M22').setFormulas(outputs);
  for(const s of [calc,final])s.protect().setDescription('자동 계산').setWarningOnly(true);
  for(const n of [...TABS,'동기화 기록'])book.getSheetByName(n)?.hideSheet();
  book.setActiveSheet(input);splitRosterPositions();updateStatHeaderNotes();addJerseyColumn();setupComparisonColumn();
@@ -232,8 +232,8 @@ function splitRosterPositions(){
   else if(!(['포지션','주 포지션'].includes(primary) && ['', '부 포지션'].includes(secondary)))throw Error(sheet.getName()+' 포지션 열 확인');
   sheet.getRange('C1:D1').setValues([['주 포지션','부 포지션']]).setNotes([['필수 · 주로 뛰는 포지션','선택 · 주 포지션과 다른 포지션']]);
  }
- input.getRange('C2:D16').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(POS,true).setAllowInvalid(false).build());
- for(let r=2;r<=16;r++){
+ input.getRange('C2:D22').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(POS,true).setAllowInvalid(false).build());
+ for(let r=2;r<=22;r++){
   const ref=c=>"'선수 입력'!"+c+r;
   final.getRange(r,4).setFormula('=IF('+ref('D')+'="","",'+ref('D')+')');
   final.getRange(r,14).setFormula('=IF(COUNTA('+ref('B')+':C'+r+','+ref('E')+':M'+r+')<11,"입력 중",IF('+ref('C')+'='+ref('D')+',"포지션 중복",IF('+ref('N')+',"승인 완료","승인 대기")))');
@@ -246,19 +246,42 @@ function simpleRoster(book){
  const headers=comparisonHeaders(sheet);
  const labels=[headers[0],'이름','등번호','주 포지션','부 포지션','농구 시그니처','컴페리즌','선수 설명',...AREAS,'승인'];
  const indices=labels.map(label=>columnIndex(headers,label));
- const input=sheet.getRange(2,1,15,headers.length).getValues().map(row=>indices.map(i=>row[i]));
- const calc=book.getSheetByName(SIMPLE[1]).getRange('A2:S16').getValues();
+ const count=Math.max(1,sheet.getLastRow()-1);
+ const rows=sheet.getRange(2,1,count,headers.length).getValues();
+ const input=rows.map(row=>indices.map(i=>row[i]));
+ const calc=book.getSheetByName(SIMPLE[1]).getRange(2,1,count,19).getValues();
  const tables=TABS.map(()=>[]);
  const comparisons=new Map();
- input.forEach(([n,name,shirt,pos,secondary,basket,comparison,bio,...rest],i)=>{
+ const final=book.getSheetByName(SIMPLE[2]), fh=comparisonHeaders(final);
+ const editorial=new Map(final.getRange(2,1,count,fh.length).getValues().map(r=>[Number(r[0]),r]));
+ const noteById=new Map();
+ input.forEach(([teamId,name,shirt,pos,secondary,basket,comparison,bio,...rest],i)=>{
+  const n=teamId;
+  if(n===''||n==null)return;
   const approved=rest[6]===true;
   tables[0].push([n,name,'',String(shirt),pos,secondary,name,true,approved?'APPROVED':'DRAFT']);
   tables[1].push([n]);tables[2].push([n,name,...calc[i].slice(1)]);
   comparisons.set(n,comparison);
-  tables[3].push([n,name,'농구 시그니처','basketball','농구','',basket]);
+  const row=editorial.get(Number(teamId))||[];
+  const copy=label=>row[fh.indexOf(label)]||'';
+  const title=copy('영문 시그니처');
+  const normalize=v=>String(v).trim().replace(/\s+/g,' ');
+  if(title && copy('원고 기준 이름')===name && normalize(copy('원고 기준 시그니처'))===normalize(basket) && normalize(copy('원고 기준 선수 설명'))===normalize(bio)){
+   bio=copy('카드용 선수 설명')||bio;
+   noteById.set(Number(n),copy('한 줄 코멘트'));
+  }
+  tables[3].push([n,name,noteById.has(Number(n))?title:'농구 시그니처','basketball','농구','',basket]);
   tables[4].push([n,name,bio,'VISION','Natural stance','Focused','Eye level','Arena lighting','Natural texture','AUTO']);
  });
- return assemble(tables,false,comparisons);
+ const result=assemble(tables,false,comparisons);
+ result.players.forEach(p=>{
+  if(fh.includes('영문 시그니처'))p.scoreScale='EVENT_80';
+  if(noteById.has(p.playerNumber)){
+   const note=noteById.get(p.playerNumber);
+   if(note)p.scoutingNote=note;
+  }
+ });
+ return result;
 }
 
 function updateStatHeaderNotes(){
@@ -290,19 +313,19 @@ function addJerseyColumn(){
   const header=sheet.getRange('C1').getValue();
   if(header==='주 포지션')sheet.insertColumnAfter(2);
   else if(header!=='등번호')throw Error(sheet.getName()+' 열 확인');
-  sheet.getRange('A1').setValue('선수 고유번호').setNote('명단 연결용 고정번호 01~15');
+  sheet.getRange('A1').setValue('선수 고유번호').setNote('명단 연결용 고정번호 01~21');
   sheet.setColumnWidth(1,100);
   sheet.getRange('C1').setValue('등번호').setNote('유니폼에 표시할 번호. 0 또는 00도 입력할 수 있습니다. 선택 입력.');
  }
- input.getRange('C2:C16').setNumberFormat('@');
+ input.getRange('C2:C22').setNumberFormat('@');
  const formulas=[],statuses=[];
- for(let r=2;r<=16;r++){
+ for(let r=2;r<=22;r++){
   const ref=c=>"'선수 입력'!"+c+r;
   formulas.push(['=IF('+ref('C')+'="","",'+ref('C')+')']);
   statuses.push(['=IF(COUNTA('+ref('B')+','+ref('D')+','+ref('F')+':N'+r+')<11,"입력 중",IF('+ref('D')+'='+ref('E')+',"포지션 중복",IF('+ref('O')+',"승인 완료","승인 대기")))']);
  }
- final.getRange('C2:C16').setFormulas(formulas);
- final.getRange('O2:O16').setFormulas(statuses);
+ final.getRange('C2:C22').setFormulas(formulas);
+ final.getRange('O2:O22').setFormulas(statuses);
  SpreadsheetApp.flush();
  if([input,final].some(s=>s.getRange('C1').getValue()!=='등번호'||s.getRange('D1').getValue()!=='주 포지션')||final.getRange('O2').getDisplayValue().startsWith('#'))throw Error('등번호 열 확인 실패');
 }
@@ -314,20 +337,20 @@ function setupComparisonColumn(){
  for(const sheet of [input,final]){
   const h=comparisonHeaders(sheet), idx=h.includes('컴페리즌')?h.indexOf('컴페리즌'):columnIndex(h,'재미 시그니처');
   if(sheet===input&&h[idx]==='재미 시그니처'){
-   const r=sheet.getRange(2,idx+1,15);
+   const r=sheet.getRange(2,idx+1,21);
    r.setNotes(r.getDisplayValues().map(([v])=>[v?'이전 재미 시그니처 · '+v:'']));
    r.clearContent();
   }
   sheet.getRange(1,idx+1).setValue('컴페리즌').setNote('플레이 스타일이 닮은 실제 농구선수 한 명. 예: 크리스 폴. 선택 입력.');
  }
  const h=comparisonHeaders(input),f=comparisonHeaders(final),forms=[],names=['이름','주 포지션','농구 시그니처','선수 설명',...AREAS];
- for(let r=2;r<=16;r++){
+ for(let r=2;r<=22;r++){
   const ref=n=>"'선수 입력'!"+input.getRange(r,columnIndex(h,n)+1).getA1Notation();
   forms.push(['=IF(COUNTA('+names.map(ref).join(',')+')<10,"입력 중",IF('+ref('주 포지션')+'='+ref('부 포지션')+',"포지션 중복",IF('+ref('승인')+',"승인 완료","승인 대기")))']);
  }
- final.getRange(2,columnIndex(f,'상태')+1,15).setFormulas(forms);
+ final.getRange(2,columnIndex(f,'상태')+1,21).setFormulas(forms);
  const cmp=columnIndex(h,'컴페리즌')+1;
- final.getRange(2,columnIndex(f,'컴페리즌')+1,15).setFormulas(Array.from({length:15},(_,i)=>{
+ final.getRange(2,columnIndex(f,'컴페리즌')+1,21).setFormulas(Array.from({length:21},(_,i)=>{
   const ref="'선수 입력'!"+input.getRange(i+2,cmp).getA1Notation();
   return ['=IF('+ref+'="","",'+ref+')'];
  }));

@@ -44,9 +44,9 @@ Deno.serve(async req=>{
   if(route==='GET /collection'){
    await limit('collection',300)
    const rows=await value(db.from('players').select('number,card').eq('visible',true).eq('profile->>enabled','true').not('card','is',null))
-   const slots=await Promise.all(Array.from({length:15},async(_,i)=>({playerNumber:i+1,card:await publicCard(rows?.find(p=>p.number===i+1)?.card??null)})))
+   const slots=await Promise.all(Array.from({length:21},async(_,i)=>({playerNumber:i+1,card:await publicCard(rows?.find(p=>p.number===i+1)?.card??null)})))
    const revealedCount=slots.filter(s=>s.card).length
-   return send({totalSlots:15,slots,revealedCount,collectionComplete:revealedCount===15})
+   return send({totalSlots:21,slots,revealedCount,collectionComplete:revealedCount===21})
   }
   const verify=route==='POST /player/verify'
   const playerId=verify?null:await subject(req.headers.get('Authorization'),env('SESSION_SECRET'))

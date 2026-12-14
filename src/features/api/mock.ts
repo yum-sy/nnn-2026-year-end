@@ -4,7 +4,7 @@
  * 상태는 localStorage에 저장해 새로고침·재접속 복구를 재현한다. 선수는 모두 가상의 인물이다.
  * 개발 서버 전용: 운영 빌드에는 포함되지 않는다 (vite.config.ts 의 __MOCK__).
  *
- * 테스트용 쿼리: ?fail=1 (AI 생성 실패), ?complete=1 (컬렉션 15명 공개), ?frame=PG_SAPPHIRE, ?cond=PRIME
+ * 테스트용 쿼리: ?fail=1 (AI 생성 실패), ?complete=1 (컬렉션 21명 공개), ?frame=PG_SAPPHIRE, ?cond=PRIME
  */
 import { normalizeName } from '../../../shared/constants.ts';
 import { draw } from '../../../shared/draw.ts';
@@ -61,6 +61,8 @@ const SEEDS: [string, string | null, string, string | null, Position[], string][
   ['남궁빛나라', 'BITNARA NAMGUNG', 'THE ILLUMINATOR SUPREME OF THE PAINT', '99', ['C'], '긴 이름만큼이나 긴 윙스팬을 자랑하는 센터. 블록과 리바운드로 골밑을 환하게 밝히며, 수비 리바운드를 잡는 순간 곧바로 아웃렛 패스를 뿌려 속공의 출발점이 된다. 경기 내내 쉬지 않고 동료에게 말을 걸어 수비 위치를 잡아 주는 코트 위의 사령관이기도 하다. 2026 시즌에는 팀 내 최다 블록과 최다 박스아웃을 동시에 기록했고, 뒤풀이 장소 예약까지 도맡으며 코트 안팎에서 팀의 중심을 지켰다.'],
   ['테스트', 'TEST PLAYER', 'ROOKIE LEGEND', null, ['PG', 'SF'], '기능 확인을 위한 테스트 선수. 어떤 포지션에서도 묵묵히 제 역할을 다한다.'],
 ];
+
+for(let n=16;n<=21;n++) SEEDS.push(['테스트 선수 '+n,null,'TEAM PLAYER',String(n),['SF'],'전당 명단 테스트 선수.']);
 
 const ROSTER: PlayerProfile[] = SEEDS.map(([name, englishName, nickname, jerseyNumber, positions, biography], i) => {
   const r = rng(i * 131 + 7);
@@ -207,7 +209,7 @@ export const mockTransport: Transport = async (method, path, init = {}) => {
       return { playerNumber: i + 1, card };
     });
     const revealedCount = slots.filter((s) => s.card).length;
-    return { totalSlots: 15, slots, revealedCount, collectionComplete: revealedCount === 15 };
+    return { totalSlots: 21, slots, revealedCount, collectionComplete: revealedCount === 21 };
   }
   if (key === 'POST /player/verify') {
     const name = normalizeName(String((init.json as { name?: string })?.name ?? ''));

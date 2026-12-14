@@ -22,7 +22,7 @@ export function toCard(c: GeneratedCard): Card {
       nickname: c.nickname,
       jerseyNumber: c.jerseyNumber,
       positions: c.positions,
-      bio: c.biography,
+      bio: c.biography, scoutingNote: c.scoutingNote,
       effect: c.visualEffect,
       comparisonPlayer: c.comparisonPlayer,
       skills: c.signatureSkills.map((s) => ({

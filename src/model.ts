@@ -38,6 +38,7 @@ export interface CardPlayer {
   bio: string;
   effect: EffectId;
   skills: Skill[];
+  scoutingNote?: string;
   comparisonPlayer?: string | null;
 }
 

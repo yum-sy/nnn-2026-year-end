@@ -97,7 +97,7 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, lo
     const x = L + cw * (i + 0.5);
     if (i) { ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(L + cw * i, 1434, 1.5, 112); }
     ctx.textAlign = 'center';
-    ctx.font = en(800)(88); ctx.fillStyle = '#fff'; shadow(ctx, 8); ctx.fillText((['B-', 'B', 'B+', 'A-', 'A', 'A+', 'S-', 'S', 'S+'][[72,76,80,84,88,92,95,97].filter(cut => card.stats[m.key] >= cut).length]), x, 1504); noShadow(ctx);
+    ctx.font = en(800)(88); ctx.fillStyle = '#fff'; shadow(ctx, 8); ctx.fillText((['B+', 'A', 'A+', 'S', 'S+'][[83,89,92,98].filter(cut => card.stats[m.key] >= cut).length]), x, 1504); noShadow(ctx);
     ctx.font = en(600)(30); ctx.fillStyle = c.soft; spaced(ctx, m.key, x + 2, 1543, 5, 'center');
     ctx.textAlign = 'left';
   });
@@ -167,7 +167,8 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   // 선수 소개
   title('SCOUTING REPORT', L, 350);
   ctx.fillStyle = 'rgba(255,255,255,.9)';
-  paragraph(ctx, p.bio, L, 372, R - L, 214, ko(400), 33, 1.55, 22);
+  paragraph(ctx, p.bio, L, 372, R - L, p.scoutingNote ? 145 : 214, ko(400), 33, 1.55, 22);
+  if (p.scoutingNote) paragraph(ctx, p.scoutingNote, L, 530, R - L, 65, ko(400), 23, 1.25, 18);
   rule(606);
 
   // 레이더 차트
