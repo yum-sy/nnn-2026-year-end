@@ -14,7 +14,8 @@ test('condition frequencies and monotonic stats with 2-position frames',()=>{
  for(let i=0;i<15000;i++){
   const card=draw({...data[0],positions:['PG','C']},data[0].id,'ORIGINAL',rng)
   tally[card.condition]++;totals[card.condition]+=card.summaryStats.SHO;frames.add(card.frameId)
-  assert.equal(card.overall,99)
+  const minimum={PRIME:97,ALL_STAR:94,VETERAN:91}[card.condition]
+  assert.ok(card.overall>=minimum && card.overall<=minimum+2)
  }
  for(const [i,k] of (['PRIME','ALL_STAR','VETERAN'] as const).entries())assert.ok(Math.abs(tally[k]/15000-[.5,.4,.1][i])<.015)
  assert.ok(totals.PRIME/tally.PRIME>totals.ALL_STAR/tally.ALL_STAR && totals.ALL_STAR/tally.ALL_STAR>totals.VETERAN/tally.VETERAN)

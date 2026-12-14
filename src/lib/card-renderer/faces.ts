@@ -134,8 +134,8 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBit
   // ── 상단: OVR / 포지션 / 컨디션 / 로고
   ctx.font = `italic 800 190px ${FONT_EN}`;
   ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 10;
-  shadow(ctx, 22, rgba(c.glow, 0.7), 0); ctx.strokeText('99', 84, 266); noShadow(ctx);
-  ctx.fillStyle = metalV(ctx, c, 130, 270); ctx.fillText('99', 84, 266);
+  shadow(ctx, 22, rgba(c.glow, 0.7), 0); ctx.strokeText(String(card.overall), 84, 266); noShadow(ctx);
+  ctx.fillStyle = metalV(ctx, c, 130, 270); ctx.fillText(String(card.overall), 84, 266);
   ctx.font = en(700)(38); ctx.fillStyle = c.soft; shadow(ctx, 8); spaced(ctx, 'OVR', 96, 310, 12);
   ctx.fillStyle = metalH(ctx, c, 94, 264); ctx.fillRect(94, 326, 170, 3);
   ctx.font = en(700)(62); ctx.fillStyle = '#fff'; ctx.fillText(p.positions.join(' / '), 94, 390); noShadow(ctx);
@@ -154,7 +154,7 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   // 헤더
   if (logo) ctx.drawImage(logo, L, 118, 150, 150 * (logo.naturalHeight / logo.naturalWidth));
   ctx.font = `italic 800 104px ${FONT_EN}`; ctx.textAlign = 'right';
-  ctx.fillStyle = metalV(ctx, c, 120, 204); ctx.fillText('99', R + 6, 204);
+  ctx.fillStyle = metalV(ctx, c, 120, 204); ctx.fillText(String(card.overall), R + 6, 204);
   ctx.textAlign = 'left';
   ctx.font = en(700)(22); ctx.fillStyle = c.soft; spaced(ctx, 'OVR · LEGENDARY', R, 236, 4, 'right');
   const sideW = spacedWidth(ctx, 'OVR · LEGENDARY', 4) + 28; // 오른쪽 OVR 블록 폭: 별명·메타 줄이 침범하지 않게 한다

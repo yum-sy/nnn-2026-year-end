@@ -11,7 +11,7 @@ export const profile=z.strictObject({...identity,id:z.uuid(),normalizedName:text
 export const roster=z.array(profile).min(1).max(21).refine(a=>['id','normalizedName','playerNumber'].every(k=>new Set(a.map(p=>p[k as keyof typeof p])).size===a.length))
 export const mode=z.enum(['AI','ORIGINAL'])
 const imageModeList=z.array(mode).max(2).optional()
-export const card=z.strictObject({...identity,id:z.uuid(),playerId:z.uuid(),generationNumber:z.number().int().min(1).max(3),createdAt:z.iso.datetime(),condition:z.enum(['PRIME','ALL_STAR','VETERAN']),frameId:z.enum(Object.values(frames).flat()),detailedStats:stats,summaryStats:z.strictObject({SHO:number,FIN:number,PLY:number,DEF:number,REB:number,PHY:number}),portraitUrl:z.url(),cardSerial:z.string().regex(/^NNN26-(0[1-9]|1[0-9]|2[01])-0[1-3]$/),imageMode:mode})
+export const card=z.strictObject({...identity,overall:z.number().int().min(91).max(99),id:z.uuid(),playerId:z.uuid(),generationNumber:z.number().int().min(1).max(3),createdAt:z.iso.datetime(),condition:z.enum(['PRIME','ALL_STAR','VETERAN']),frameId:z.enum(Object.values(frames).flat()),detailedStats:stats,summaryStats:z.strictObject({SHO:number,FIN:number,PLY:number,DEF:number,REB:number,PHY:number}),portraitUrl:z.url(),cardSerial:z.string().regex(/^NNN26-(0[1-9]|1[0-9]|2[01])-0[1-3]$/),imageMode:mode})
 export const verifyRequest=z.strictObject({name:text})
 export const visibilityRequest=z.strictObject({visible:z.boolean()})
 export const createFields=z.strictObject({idempotencyKey:z.uuid(),imageConsent:z.literal('true'),replacementConfirmed:z.enum(['true','false']),imageMode:mode})

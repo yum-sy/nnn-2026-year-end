@@ -39,7 +39,7 @@ export default function Reveal({ card, onDone, onImageError }: { card: Card; onD
   const caption =
     step === 4 ? { k: 'pos', small: 'POSITION', big: card.player.positions.join(' / ') }
     : step === 5 ? { k: 'cond', small: 'CONDITION', big: CONDITION_LABEL[cond] }
-    : step === 6 ? { k: 'ovr', small: 'OVERALL', big: '99' }
+    : step === 6 ? { k: 'ovr', small: 'OVERALL', big: String(card.overall) }
     : step >= 8 ? { k: 'fin', small: '2026 YEAR-END EDITION', big: 'LEGENDARY' } : null;
 
   return (

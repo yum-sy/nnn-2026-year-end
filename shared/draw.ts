@@ -18,5 +18,6 @@ export function draw(p:PlayerProfile,id:string,imageMode:'AI'|'ORIGINAL',random=
  }
  const options=p.positions.flatMap(pos=>[...frames[pos]])
  const {id:playerId,baseStats,normalizedName,enabled,portraitDirection,...identity}=p
- return {...identity,id,playerId,imageMode,condition,detailedStats,summaryStats,frameId:options[Math.floor(random()*options.length)],createdAt:new Date().toISOString(),path:playerId+'/'+id+'.jpg',direction:portraitDirection}
+ const overall={PRIME:97,ALL_STAR:94,VETERAN:91}[condition]+Math.floor(random()*3)
+ return {...identity,overall,id,playerId,imageMode,condition,detailedStats,summaryStats,frameId:options[Math.floor(random()*options.length)],createdAt:new Date().toISOString(),path:playerId+'/'+id+'.jpg',direction:portraitDirection}
 }

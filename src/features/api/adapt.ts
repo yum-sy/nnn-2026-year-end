@@ -14,6 +14,7 @@ export function toCard(c: GeneratedCard): Card {
   }
   return {
     id: c.id,
+    overall: c.overall,
     serial: c.cardSerial,
     player: {
       number: c.playerNumber,

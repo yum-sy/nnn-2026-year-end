@@ -43,6 +43,7 @@ export interface CardPlayer {
 }
 
 export interface Card {
+  overall: number;
   id: string;
   serial: string;
   player: CardPlayer;
