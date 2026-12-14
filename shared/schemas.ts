@@ -10,15 +10,17 @@ const identity={playerNumber:z.number().int().min(1).max(15),name:text,englishNa
 export const profile=z.strictObject({...identity,id:z.uuid(),normalizedName:text,baseStats:stats,portraitDirection:direction,enabled:z.boolean()}).refine(p=>normalizeName(p.name)===p.normalizedName)
 export const roster=z.array(profile).length(15).refine(a=>['id','normalizedName','playerNumber'].every(k=>new Set(a.map(p=>p[k as keyof typeof p])).size===15))
 export const mode=z.enum(['AI','ORIGINAL'])
+const imageModeList=z.array(mode).max(2).optional()
 export const card=z.strictObject({...identity,id:z.uuid(),playerId:z.uuid(),generationNumber:z.number().int().min(1).max(3),createdAt:z.iso.datetime(),condition:z.enum(['PRIME','ALL_STAR','VETERAN']),frameId:z.enum(Object.values(frames).flat()),detailedStats:stats,summaryStats:z.strictObject({SHO:number,FIN:number,PLY:number,DEF:number,REB:number,PHY:number}),portraitUrl:z.url(),cardSerial:z.string().regex(/^NNN26-(0[1-9]|1[0-5])-0[1-3]$/),imageMode:mode})
 export const verifyRequest=z.strictObject({name:text})
 export const visibilityRequest=z.strictObject({visible:z.boolean()})
 export const createFields=z.strictObject({idempotencyKey:z.uuid(),imageConsent:z.literal('true'),replacementConfirmed:z.enum(['true','false']),imageMode:mode})
-const state={currentCard:card.nullable(),generationCount:z.number().int(),remainingGenerations:z.number().int(),collectionVisibility:z.boolean(),activeJobId:z.uuid().nullable()}
+// Optional while clients, mock fixtures and hosted APIs roll out independently.
+const state={allowedImageModes:imageModeList,currentCard:card.nullable(),generationCount:z.number().int(),remainingGenerations:z.number().int(),collectionVisibility:z.boolean(),activeJobId:z.uuid().nullable()}
 export const playerState=z.object(state)
 export const verified=z.object({...state,playerId:z.uuid(),displayName:text,sessionToken:text})
 export const job=z.object({jobId:z.uuid(),status:z.enum(['QUEUED','PROCESSING','SUCCEEDED','FAILED']),stage:text})
-export const error=z.object({errorCode:text,message:text,retryable:z.boolean(),retryAfter:z.number().optional()})
+export const error=z.object({errorCode:text,message:text,retryable:z.boolean(),retryAfter:z.number().optional(),allowedImageModes:imageModeList})
 export const status=job.extend({card:card.nullable(),generationCount:z.number(),remainingGenerations:z.number(),error:error.nullable()})
 export const collection=z.object({totalSlots:z.literal(15),revealedCount:z.number(),collectionComplete:z.boolean(),slots:z.array(z.object({playerNumber:z.number(),card:card.nullable()})).length(15)})
 export const visibility=z.object({success:z.literal(true),collectionVisibility:z.boolean()})
