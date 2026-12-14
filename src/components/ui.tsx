@@ -8,9 +8,9 @@ export function Logo({ variant = 'white', className = '' }: { variant?: 'white' 
 }
 
 /** NNN 레전더리 카드팩 (CSS로 제작) */
-export function Pack({ locked = false, className = '' }: { locked?: boolean; className?: string }) {
+function PackFace({ locked, part }: { locked: boolean; part: 'rest' | 'strip' }) {
   return (
-    <div className={`pack ${locked ? 'is-locked' : ''} ${className}`} aria-hidden="true">
+    <div className={`pack-${part}`}>
       <div className="pack-crimp top" />
       <div className="pack-body">
         <div className="pack-sheen" />
@@ -20,6 +20,20 @@ export function Pack({ locked = false, className = '' }: { locked?: boolean; cla
         {locked && <div className="pack-lock"><svg viewBox="0 0 24 24" width="28%" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H5v11h14V10h-2V7a5 5 0 0 0-5-5zm0 2.500A2.500 2.500 0 0 1 14.500 7v3h-5V7A2.500 2.500 0 0 1 12 4.500z" /></svg></div>}
       </div>
       <div className="pack-crimp bottom" />
+    </div>
+  );
+}
+
+/**
+ * 카드팩. torn 이면 윗부분이 톱니 모양 선을 따라 왼쪽부터 뜯겨 나간다:
+ * 같은 그림을 두 번 그려 한쪽은 뜯기는 띠(pack-strip), 한쪽은 남는 몸통(pack-rest)으로 잘라 쓴다.
+ */
+export function Pack({ locked = false, torn = false, className = '' }: { locked?: boolean; torn?: boolean; className?: string }) {
+  return (
+    <div className={`pack ${locked ? 'is-locked' : ''} ${torn ? 'is-torn' : ''} ${className}`} aria-hidden="true">
+      {torn && <div className="pack-glow" />}
+      <PackFace locked={locked} part="rest" />
+      {torn && <PackFace locked={locked} part="strip" />}
     </div>
   );
 }
