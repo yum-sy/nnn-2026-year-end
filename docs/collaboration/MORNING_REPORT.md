@@ -58,3 +58,6 @@ Sheets 전용 로컬 모의 테스트 3개에서 템플릿 초기화, 입력값 
 5. 최종 빌드의 모바일 및 카카오톡 미리보기·외부 브라우저 전환을 확인한 후 행사 생성을 활성화한다.
 
 [팀장 입력 가이드](../PLAYER_DATA_GUIDE.md) · [작업 목록](TASK_BOARD.md) · [운영 문서](../OPERATIONS.md) · [Supabase 프로젝트](https://supabase.com/dashboard/project/cjoiqriwknboynnqopel)
+
+## 운영 원본 사진 리허설 결과
+생성 중지 해제 뒤 운영 DB에서 ORIGINAL 작업 한 건의 SUCCEEDED와 성공 횟수 1을 확인했다. 현재 카드가 가리키는 비공개 portraits 객체가 존재했고 해당 작업의 originals 임시 객체는 정리되었다. 유료 이미지 호출은 0회였다.
