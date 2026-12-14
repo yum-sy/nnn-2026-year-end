@@ -2,6 +2,8 @@ const TABS=['선수 기본 정보','선수 특장점','능력치','시그니처'
 const POS=['PG','SG','SF','PF','C'], REVIEW=['DRAFT','REVIEW','APPROVED'];
 const FX=['FIRE','LIGHTNING','ICE','SHIELD','TITAN','VISION','AURA','COSMIC'], KIT=['AUTO','BLACK','WHITE'];
 const GROUPS={shooting:['threePoint','midRange','freeThrow'],finishing:['layup','insideScoring','driving'],playmaking:['passing','ballHandling','courtVision'],defense:['perimeterDefense','steal','block'],rebounding:['offensiveRebound','defensiveRebound','boxOut'],physical:['speed','stamina','strength']};
+const ICON_IDS=['basketball','target','flame','bolt','shield','eye','crown','cheers','clock','heart','rocket','brain','lock','hand','star','mic','wall'];
+const ICON_ALIASES=['humor','party','beer','fire','lightning','thunder','defense','vision','king','time','love','shooter','shooting','ball'];
 const SIG=['영문 스킬명','아이콘 ID','영문 효과명','효과 수치','한글 설명'];
 const HEAD=[
  ['선수 고유번호','이름','영문 이름','등번호','주 포지션','부 포지션','영문 별명','활성화 여부','검수 상태','마지막 수정 일시'],
@@ -12,6 +14,12 @@ const HEAD=[
 ];
 function onOpen(){
  SpreadsheetApp.getUi().createMenu('NNN 관리').addItem('선수 데이터 유효성 검사','validateRoster').addItem('검수 완료 선수 동기화','syncRoster').addItem('마지막 동기화 결과 확인','lastSync').addSeparator().addItem('선수 DB JSON 내보내기','exportRoster').addItem('초기 템플릿 설정','setupTemplate').addToUi();
+}
+function refreshIconChoices(){
+ const sheet=SpreadsheetApp.getActive().getSheetByName('시그니처');
+ if(!sheet||JSON.stringify(sheet.getRange(1,1,1,HEAD[3].length).getValues()[0])!==JSON.stringify(HEAD[3]))throw Error('시그니처 헤더 확인');
+ const rule=SpreadsheetApp.newDataValidation().requireValueInList(ICON_IDS.concat(ICON_ALIASES),true).setAllowInvalid(false).build();
+ for(const column of [4,9])sheet.getRange(2,column,15,1).setDataValidation(rule);
 }
 function setupTemplate(){
  const book=SpreadsheetApp.getActive();
@@ -54,6 +62,7 @@ function setupTemplate(){
   const optional=[[2,3,5,9],[],[],[5,10],[]][i];
   s.getRange(1,1,1,cols).setNotes([HEAD[i].map((h,c)=>c===0?'01~15 고정 연결 번호':i>0&&c===1||i===2&&c>=20||i===0&&c===9?'자동 계산 또는 기록':i===1?'팀장 작성용 비공개 메모':optional.includes(c)?'선택 입력':'검수 완료 전 필수 입력')]);
  });
+ refreshIconChoices();
  onOpen();
 }
 function onEdit(e){
