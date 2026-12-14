@@ -11,13 +11,13 @@ interface Props {
 
 // 문구는 실제 작업 상태에만 대응한다 (허위 진행률·남은 시간·대기 순번 없음: 서버가 제공하지 않음)
 const TEXT: Record<JobStatus, [string, string]> = {
-  QUEUED: ['SCOUTING PLAYER...', '생성 요청이 접수되어 순서를 기다리고 있습니다.'],
-  PROCESSING: ['PREPARING LEGENDARY PORTRAIT...', '선수 화보를 생성하고 있습니다.'],
+  QUEUED: ['SCOUTING PLAYER...', '생성을 시작했습니다. 순서를 기다리고 있습니다.'],
+  PROCESSING: ['PREPARING LEGENDARY PORTRAIT...', '프로필 사진을 다듬고 있습니다.'],
   SUCCEEDED: ['FINALIZING YOUR LEGACY...', '생성이 완료되었습니다.'],
   FAILED: ['GENERATION FAILED', ''],
 };
 const STEPS: JobStatus[] = ['QUEUED', 'PROCESSING', 'SUCCEEDED'];
-const STEP_LABEL = ['요청 접수', '화보 생성', '완료'];
+const STEP_LABEL = ['생성 시작', '프로필 사진 다듬는 중', '완료'];
 
 export default function Waiting({ token, job: initial, hasCard, onDone, onRetry, onViewCard, onExpired }: Props) {
   const [job, setJob] = useState(initial);

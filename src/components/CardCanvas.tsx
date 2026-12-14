@@ -25,5 +25,5 @@ export function CardCanvas({ card, side, scale = 1, className, onReady, onImageE
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card.id, card.imageUrl, card.frame, card.condition, card.player.effect, side, scale]);
-  return <div ref={host} className={`card-canvas ${ready ? 'is-ready' : ''} ${className ?? ''}`} />;
+  return <div ref={host} aria-busy={!ready} className={`card-canvas ${ready ? 'is-ready' : ''} ${className ?? ''}`} />;
 }

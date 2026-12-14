@@ -9,9 +9,9 @@ import { useCardFit, useReducedMotion } from '../lib/hooks';
 
 /**
  * 카드팩 개봉 연출.
- * 0 팩 등장(터치 대기) → 1 흔들림 → 2 빛 방출·개봉 → 3 실루엣 → 4 포지션 → 5 컨디션 → 6 OVR → 7 이미지·프레임 → 8 완성
+ * 0 팩 등장(터치 대기) → 1 팩 윗부분 뜯기 → 2 빛 방출·개봉 → 3 실루엣 → 4 포지션 → 5 컨디션 → 6 OVR → 7 이미지·프레임 → 8 완성
  */
-const DURATIONS = [0, 1000, 700, 900, 950, 1050, 950, 1100];
+const DURATIONS = [0, 1150, 700, 900, 950, 1050, 950, 1100];
 const GLOW = { PRIME: '#ffd35a', ALL_STAR: '#cfe6ff', VETERAN: '#e3a562' } as const;
 
 export default function Reveal({ card, onDone, onImageError }: { card: Card; onDone: () => void; onImageError?: () => void }) {
@@ -72,12 +72,12 @@ export default function Reveal({ card, onDone, onImageError }: { card: Card; onD
               aria-label="카드팩 개봉"
               initial={{ opacity: 0, y: 60, scale: 0.8 }}
               animate={step === 0 ? { opacity: 1, y: [0, -10, 0], scale: 1, rotate: 0 }
-                : step === 1 ? { opacity: 1, scale: [1, 1.04, 1.08], rotate: [0, -5, 5, -6, 6, -4, 4, 0], y: 0 }
+                : step === 1 ? { opacity: 1, scale: [1, 0.97, 1.03, 1.06], rotate: [0, -1.5, 1.5, 0], y: 0 }
                 : { opacity: 0, scale: 1.7, y: 0 }}
-              transition={step === 0 ? { y: { repeat: Infinity, duration: 2.6, ease: 'easeInOut' }, opacity: { duration: 0.6 } } : { duration: step === 1 ? 1 : 0.5 }}
+              transition={step === 0 ? { y: { repeat: Infinity, duration: 2.6, ease: 'easeInOut' }, opacity: { duration: 0.6 } } : { duration: step === 1 ? 1.15 : 0.5 }}
               exit={{ opacity: 0 }}
             >
-              <Pack />
+              <Pack torn={step >= 1} />
             </motion.button>
           )}
         </AnimatePresence>
