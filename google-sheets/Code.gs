@@ -217,11 +217,12 @@ function setupSimpleRoster(){
  calc.getRange('A2:S16').setFormulas(builds);final.getRange('A2:M16').setFormulas(outputs);
  for(const s of [calc,final])s.protect().setDescription('자동 계산').setWarningOnly(true);
  for(const n of [...TABS,'동기화 기록'])book.getSheetByName(n)?.hideSheet();
- book.setActiveSheet(input);splitRosterPositions();updateStatHeaderNotes();
+ book.setActiveSheet(input);splitRosterPositions();updateStatHeaderNotes();addJerseyColumn();
 }
 function splitRosterPositions(){
  const book=SpreadsheetApp.getActive(),input=book.getSheetByName(SIMPLE[0]),final=book.getSheetByName(SIMPLE[2]);
  for(const sheet of [input,final]){
+  if(sheet.getRange('C1').getValue()==='등번호')return;
   const [primary,secondary]=sheet.getRange('C1:D1').getValues()[0];
   if(primary==='포지션' && secondary==='농구 시그니처')sheet.insertColumnAfter(3);
   else if(!(['포지션','주 포지션'].includes(primary) && ['', '부 포지션'].includes(secondary)))throw Error(sheet.getName()+' 포지션 열 확인');
@@ -238,14 +239,16 @@ function splitRosterPositions(){
 }
 function simpleRoster(book){
  const sheet=book.getSheetByName(SIMPLE[0]);
- const split=sheet.getRange('D1').getValue()==='부 포지션';
- const input=sheet.getRange(2,1,15,split?14:13).getValues();
+ const jersey=sheet.getRange('C1').getValue()==='등번호';
+ const split=jersey||sheet.getRange('D1').getValue()==='부 포지션';
+ const input=sheet.getRange(2,1,15,jersey?15:split?14:13).getValues();
  if(!split)input.forEach(row=>row.splice(3,0,''));
+ if(!jersey)input.forEach(row=>row.splice(2,0,''));
  const calc=book.getSheetByName(SIMPLE[1]).getRange('A2:S16').getValues();
  const tables=TABS.map(()=>[]);
- input.forEach(([n,name,pos,secondary,basket,humor,bio,...rest],i)=>{
+ input.forEach(([n,name,shirt,pos,secondary,basket,humor,bio,...rest],i)=>{
   const approved=rest[6]===true;
-  tables[0].push([n,name,'','',pos,secondary,name,true,approved?'APPROVED':'DRAFT']);
+  tables[0].push([n,name,'',String(shirt),pos,secondary,name,true,approved?'APPROVED':'DRAFT']);
   tables[1].push([n]);tables[2].push([n,name,...calc[i].slice(1)]);
   tables[3].push([n,name,'농구 시그니처','basketball','농구','',basket,'재미 시그니처','humor','재미','',humor]);
   tables[4].push([n,name,bio,'VISION','Natural stance','Focused','Eye level','Arena lighting','Natural texture','AUTO']);
@@ -256,6 +259,7 @@ function simpleRoster(book){
 function updateStatHeaderNotes(){
  const book=SpreadsheetApp.getActive();
  const input=book.getSheetByName(SIMPLE[0]), final=book.getSheetByName(SIMPLE[2]);
+ const offset=input.getRange('C1').getValue()==='등번호'?1:0;
  const notes=[
   '3점슛·중거리슛·자유투를 얼마나 꾸준히 넣는지 보세요.',
   '돌파로 골밑 기회를 만들고 레이업이나 몸싸움 뒤 골밑슛을 얼마나 잘 넣는지 보세요.',
@@ -265,12 +269,35 @@ function updateStatHeaderNotes(){
   '달리는 속도, 끝까지 뛰는 체력, 몸싸움에서 버티는 힘을 보세요.'
  ];
  for(const sheet of [input,final]){
-  const headers=sheet.getRange('H1:M1').getValues()[0];
+  const headers=sheet.getRange(1,8+offset,1,6).getValues()[0];
   if(!headers.every((h,i)=>h===AREAS[i]||(i===1&&h==='마무리')))throw Error(sheet.getName()+' 능력치 열 확인');
  }
- for(const sheet of [input,final])sheet.getRange('I1').setValue(AREAS[1]);
- const range=input.getRange('H1:M1');
+ for(const sheet of [input,final])sheet.getRange(1,9+offset).setValue(AREAS[1]);
+ const range=input.getRange(1,8+offset,1,6);
  range.setNotes([notes]);
  SpreadsheetApp.flush();
- if(!range.getNotes()[0].every((v,i)=>v===notes[i])||[input,final].some(s=>s.getRange('I1').getValue()!==AREAS[1]))throw Error('능력치 제목 또는 메모 확인 실패');
+ if(!range.getNotes()[0].every((v,i)=>v===notes[i])||[input,final].some(s=>s.getRange(1,9+offset).getValue()!==AREAS[1]))throw Error('능력치 제목 또는 메모 확인 실패');
+}
+
+function addJerseyColumn(){
+ const book=SpreadsheetApp.getActive(), input=book.getSheetByName(SIMPLE[0]), final=book.getSheetByName(SIMPLE[2]);
+ for(const sheet of [input,final]){
+  const header=sheet.getRange('C1').getValue();
+  if(header==='주 포지션')sheet.insertColumnAfter(2);
+  else if(header!=='등번호')throw Error(sheet.getName()+' 열 확인');
+  sheet.getRange('A1').setValue('선수 고유번호').setNote('명단 연결용 고정번호 01~15');
+  sheet.setColumnWidth(1,100);
+  sheet.getRange('C1').setValue('등번호').setNote('유니폼에 표시할 번호. 0 또는 00도 입력할 수 있습니다. 선택 입력.');
+ }
+ input.getRange('C2:C16').setNumberFormat('@');
+ const formulas=[],statuses=[];
+ for(let r=2;r<=16;r++){
+  const ref=c=>"'선수 입력'!"+c+r;
+  formulas.push(['=IF('+ref('C')+'="","",'+ref('C')+')']);
+  statuses.push(['=IF(COUNTA('+ref('B')+','+ref('D')+','+ref('F')+':N'+r+')<11,"입력 중",IF('+ref('D')+'='+ref('E')+',"포지션 중복",IF('+ref('O')+',"승인 완료","승인 대기")))']);
+ }
+ final.getRange('C2:C16').setFormulas(formulas);
+ final.getRange('O2:O16').setFormulas(statuses);
+ SpreadsheetApp.flush();
+ if([input,final].some(s=>s.getRange('C1').getValue()!=='등번호'||s.getRange('D1').getValue()!=='주 포지션')||final.getRange('O2').getDisplayValue().startsWith('#'))throw Error('등번호 열 확인 실패');
 }
