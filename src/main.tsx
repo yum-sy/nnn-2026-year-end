@@ -1,3 +1,17 @@
-import React from 'react'
-import {createRoot} from 'react-dom/client'
-createRoot(document.getElementById('root')!).render(<article lang="ko" style={{maxWidth:580,margin:'16vh auto',padding:28,fontFamily:'system-ui'}}><small>NNN BASKETBALL CLUB</small><h1>2026 YEAR-END COLLECTION</h1><p>선수 카드 컬렉션을 준비하고 있습니다.</p></article>)
+import '@fontsource/barlow-condensed/500.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/barlow-condensed/800.css';
+import '@fontsource/barlow-condensed/800-italic.css';
+import '@fontsource/noto-sans-kr/400.css';
+import '@fontsource/noto-sans-kr/500.css';
+import '@fontsource/noto-sans-kr/700.css';
+import '@fontsource/noto-sans-kr/900.css';
+import './styles/global.css';
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import { installGuards } from './lib/guard';
+
+installGuards();
+
+createRoot(document.getElementById('root')!).render(<App />);

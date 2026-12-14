@@ -11,14 +11,18 @@
     "test": "node --test tests/*.test.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test:http": "node --test tests/host/cards.test.ts"
+    "test:http": "node --test tests/host/cards.test.ts",
+    "assets": "node scripts/build-assets.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/noto-sans-kr": "^5.3.2",
     "@supabase/supabase-js": "^2.120.0",
+    "framer-motion": "^15.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
@@ -27,9 +31,11 @@
     "@imagemagick/magick-wasm": "^0.0.47",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "deno": "^2.9.9",
     "embedded-postgres": "^19.0.0-beta.20",
     "pg": "^8.23.1",
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   }
