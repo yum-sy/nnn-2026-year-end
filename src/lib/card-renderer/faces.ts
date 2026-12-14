@@ -110,7 +110,8 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBit
 
   // 시그니처 스킬 2개
   p.skills.filter(skill => skill.kind === 'BASKETBALL').slice(0, 1).forEach((sk, i) => {
-    const x = i ? cx + 10 : L, w = cx - 10 - L, y = 1582, h = 74;
+    // 컴패리즌이 없으면 스킬 칸이 한 줄을 다 쓴다 (반쪽만 차고 옆이 비어 보이지 않게)
+    const x = i ? cx + 10 : L, w = p.comparisonPlayer ? cx - 10 - L : R - L, y = 1582, h = 74;
     rr(ctx, x, y, w, h, 12);
     ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill();
     ctx.strokeStyle = rgba(f.primary, 0.65); ctx.lineWidth = 2; ctx.stroke();
@@ -122,7 +123,8 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBit
   });
 
   if (p.comparisonPlayer) { // 왼쪽 스킬 칸과 같은 모양의 칸
-    const x = cx + 10, w = R - x, y = 1582, h = 74;
+    const alone = !p.skills.some(skill => skill.kind === 'BASKETBALL'); // 스킬이 없으면 이 칸이 한 줄을 다 쓴다
+    const x = alone ? L : cx + 10, w = R - x, y = 1582, h = 74;
     rr(ctx, x, y, w, h, 12);
     ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill();
     ctx.strokeStyle = rgba(f.primary, 0.65); ctx.lineWidth = 2; ctx.stroke();
