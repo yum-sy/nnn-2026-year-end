@@ -56,10 +56,10 @@ test('session, job and collection responses', () => {
   const failed = statusResponse.parse({ jobId: '10000000-0000-4000-8000-000000000001', status: 'FAILED', stage: 'FAILED', card: null, generationCount: 0, remainingGenerations: 3, error: { errorCode: 'IMAGE_GENERATION_FAILED', message: 'x', retryable: false } })
   assert.deepEqual(toJob(failed), { id: failed.jobId, status: 'FAILED', errorCode: 'IMAGE_GENERATION_FAILED' })
 
-  const slots = players.map((p: { playerNumber: number }, i: number) => ({ playerNumber: p.playerNumber, card: i < 2 ? wire(i) : null }))
-  const col = toCollection(collectionResponse.parse({ totalSlots: 15, revealedCount: 2, collectionComplete: false, slots }))
-  assert.deepEqual([col.total, col.unlocked, col.complete, col.slots.filter((x) => x.card).length], [15, 2, false, 2])
-  assert.equal(col.slots[14].card, null) // 비공개·미생성 슬롯은 잠긴 카드
+  const slots = Array.from({ length: 21 }, (_, i) => ({ playerNumber: i + 1, card: i < 2 ? wire(i) : null }))
+  const col = toCollection(collectionResponse.parse({ totalSlots: 21, revealedCount: 2, collectionComplete: false, slots }))
+  assert.deepEqual([col.total, col.unlocked, col.complete, col.slots.filter((x) => x.card).length], [21, 2, false, 2])
+  assert.equal(col.slots[20].card, null) // 비공개·미생성 슬롯은 잠긴 카드
 })
 
 test('icon ids are free text: known ids, aliases, and safe fallbacks', () => {

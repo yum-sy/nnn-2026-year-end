@@ -6,7 +6,12 @@ export function draw(p:PlayerProfile,id:string,imageMode:'AI'|'ORIGINAL',random=
  const detailedStats=structuredClone(p.baseStats), summaryStats:Record<string,number>={}
  for(const group of Object.keys(groups) as (keyof typeof groups)[]){
   const values:Record<string,number>=detailedStats[group]
-  for(const key of groups[group]) values[key]=Math.max(1,Math.min(99,values[key]+low+Math.floor(3*random())))
+  for(const key of groups[group]) {
+   if(p.scoreScale==="EVENT_80"){
+    const floor=[98,95,92,89,86,83,80].find(n=>values[key]>=n)??80
+    values[key]=Math.min(99,floor+{VETERAN:0,ALL_STAR:1,PRIME:2}[condition])
+   }else values[key]=Math.max(1,Math.min(99,values[key]+low+Math.floor(3*random())))
+  }
   summaryStats[summaryKeys[group]]=Math.round(Object.values(values).reduce((sum,n)=>sum+n,0)/3)
  }
  const options=p.positions.flatMap(pos=>[...frames[pos]])

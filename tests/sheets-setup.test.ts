@@ -58,18 +58,18 @@ test('template creates five linked sheets and refresh preserves manager-entered 
  ctx.setupTemplate()
  assert.equal(sheets.size,5)
  for(const col of [4,9]){
-  const icons=sheets.get('시그니처')!.rules.get([2,col,15,1].join(','))!.split(',')
+  const icons=sheets.get('시그니처')!.rules.get([2,col,21,1].join(','))!.split(',')
   for(const id of ['basketball','cheers','humor','wall'])assert.ok(icons.includes(id))
  }
  for(const s of sheets.values()){
   assert.deepEqual(s.frozen(),[1,2]);assert.ok(s.getFilter())
-  assert.deepEqual(s.getRange(2,1,15).getValues().flat(),Array.from({length:15},(_,i)=>i+1))
+  assert.deepEqual(s.getRange(2,1,21).getValues().flat(),Array.from({length:21},(_,i)=>i+1))
  }
  const basic=sheets.get('선수 기본 정보')!,stats=sheets.get('능력치')!
- assert.equal(basic.rules.get('2,9,15,1'),'DRAFT,REVIEW,APPROVED')
+ assert.equal(basic.rules.get('2,9,21,1'),'DRAFT,REVIEW,APPROVED')
  assert.equal(basic.values.get('2,9'),'DRAFT');assert.equal(basic.values.get('2,8'),true)
- assert.match(stats.rules.get('2,3,15,18')!,/C2=INT\(C2\)/)
- assert.match(String(stats.values.get('16,26')),/ROUND\(AVERAGE\(RC18:RC20\),0\)/)
+ assert.match(stats.rules.get('2,3,21,18')!,/C2=INT\(C2\)/)
+ assert.match(String(stats.values.get('22,26')),/ROUND\(AVERAGE\(RC18:RC20\),0\)/)
  assert.match(String(stats.values.get('2,2')),/VLOOKUP\(RC1/)
  basic.getRange(3,2).setValue('예시 선수');basic.getRange(3,9).setValue('APPROVED')
  stats.getRange(3,3).setValue(95)

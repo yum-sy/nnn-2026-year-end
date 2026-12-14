@@ -90,7 +90,7 @@ export default function Collection({ session, onSession, onBack }: Props) {
       <div className="collection-body">
         <div className="col-head">
           {col ? (complete ? (
-            <><div className="col-count is-complete">COLLECTION COMPLETE</div><p className="col-sub">15명의 레전드가 모두 모였습니다. 2026년, 함께해서 완벽했습니다.</p></>
+            <><div className="col-count is-complete">COLLECTION COMPLETE</div><p className="col-sub">{col.total}명의 레전드가 모두 모였습니다. 2026년, 함께해서 완벽했습니다.</p></>
           ) : (
             <><div className="col-count"><b>{col.unlocked}</b> / {col.total} LEGENDS UNLOCKED</div><p className="col-sub">EVERY PLAYER, A LEGEND.</p></>
           )) : error ? (
