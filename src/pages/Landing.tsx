@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import { VersionCheck } from '../components/VersionCheck';
 import { Logo, Pack, Spinner } from '../components/ui';
 import { Particles } from '../lib/animations/Particles';
 
@@ -22,7 +21,14 @@ export default function Landing({ onLogin, onCollection }: Props) {
       <div className="rays" aria-hidden="true" />
       <Particles count={26} />
       <div className="landing-inner fit">
-        <Logo className="landing-logo" />
+        <button type="button" className="landing-logo" aria-label="팀 로고 · 최신 화면 열기" onClick={() => {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('release');
+          url.searchParams.set('refresh', String(Date.now()));
+          window.location.replace(url.href);
+        }}>
+          <Logo />
+        </button>
         <div className="hero-pack"><Pack /></div>
         <h1 className="landing-title">
           <span className="t1">NNN 2026</span>
@@ -41,7 +47,6 @@ export default function Landing({ onLogin, onCollection }: Props) {
           <button className="btn btn-primary" type="submit" disabled={!name.trim() || busy}>{busy ? <Spinner /> : '카드 만들기'}</button>
           <button className="btn btn-ghost" type="button" onClick={onCollection}>팀 컬렉션</button>
         </form>
-        {import.meta.env.PROD && <VersionCheck />}
       </div>
     </main>
   );
