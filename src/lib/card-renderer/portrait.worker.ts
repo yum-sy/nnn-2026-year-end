@@ -1,3 +1,4 @@
+import { drawJersey } from './jersey';
 import lightLogo from '../../assets/logo-white.png';
 import darkLogo from '../../assets/logo-black.png';
 import { FilesetResolver, ImageSegmenter } from '@mediapipe/tasks-vision';
@@ -53,7 +54,7 @@ self.onmessage = async ({ data }: MessageEvent<{ image: ImageBitmap; root: strin
       const person = mc.createImageData(mw, maskH), kit = cc.createImageData(mw, maskH);
       let body = 0, top = mh, bottom = 0, faceTop = mh, faceBottom = 0;
       for (let i = 0; i < labels.length; i++) {
-        if (labels[i]) { person.data[i * 4 + 3] = 255; body++; }
+        if (labels[i] && !(labels[i] === 5 && Math.floor(i/mw) > faceEnd)) { person.data[i * 4 + 3] = 255; body++; }
         if (labels[i] === 3) {
           faceTop = Math.min(faceTop, Math.floor(i / mw));
           faceBottom = Math.max(faceBottom, Math.floor(i / mw));
@@ -81,57 +82,32 @@ self.onmessage = async ({ data }: MessageEvent<{ image: ImageBitmap; root: strin
         let left = mw, right = -1;
         for (let x = 0; x < mw; x++) if (labels[chest * mw + x] === 4) { left = Math.min(left,x); right = x; }
         const width = (right - left + 1) * w / mw, cx = (left + right) * w / (2 * mw);
-        const fabric = new OffscreenCanvas(w,canvasH), fc = fabric.getContext('2d')!;
-        // Retain broad lighting folds while removing printed logos and seams.
-        const lightMap = new OffscreenCanvas(40, Math.max(1, Math.round(40*h/w)));
-        lightMap.getContext('2d')!.drawImage(image,0,0,lightMap.width,lightMap.height);
-        fc.drawImage(lightMap,0,0,w,h);
-        if (extra) fc.drawImage(lightMap,0,lightMap.height-1,lightMap.width,1,0,h,w,canvasH-h);
-        const pixels = fc.getImageData(0,0,w,canvasH);
-        for (let i = 0; i < pixels.data.length; i += 4) {
-          const light = 0.30*pixels.data[i] + 0.59*pixels.data[i+1] + 0.11*pixels.data[i+2];
-          const shade = white ? 170 + light * 0.32 : 8 + light * 0.16;
-          pixels.data[i] = pixels.data[i+1] = pixels.data[i+2] = shade;
+        // Remove the original cloth, leaving the player's face, hair and exposed arms.
+        ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(matte,0,0,w,canvasH);
+        ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(clothes,0,0,w,canvasH);
+        ctx.globalCompositeOperation = 'destination-over';
+        const faceSize = Math.max(0,faceHeight*h/mh);
+        const kitWidth = faceSize ? Math.max(faceSize*2.3, Math.min(width*1.34,faceSize*3.5)) : width*1.34;
+        const kitHeight = Math.max(height*1.25,kitWidth*1.05);
+        const shoulder = Math.max(top*h/mh, y-faceSize*0.20);
+        const jersey = new OffscreenCanvas(w,canvasH), cloth = jersey.getContext('2d')!;
+        const pixels=ctx.getImageData(0,0,w,h).data;
+        const skin=[0,0,0]; let samples=0;
+        for(let my=faceStart;my<=faceEnd;my+=3) for(let mx=0;mx<mw;mx+=3) {
+          if(labels[my*mw+mx]!==3) continue;
+          const j=4*(Math.floor(my*h/mh)*w+Math.floor(mx*w/mw));
+          if(pixels[j+3]<200) continue;
+          for(let ch=0;ch<3;ch++) skin[ch]+=pixels[j+ch];
+          samples++;
         }
-        fc.putImageData(pixels,0,0);
-        if (width > 0) {
-          fc.strokeStyle = white ? '#181818' : '#fafafa'; fc.lineWidth = width * 0.024;
-          for (const sign of [-1,1]) {
-            fc.beginPath(); fc.moveTo(cx + sign * width * 0.38,y);
-            fc.lineTo(cx + sign * width * 0.49,y + height); fc.stroke();
-          }
-          fc.lineJoin = 'round';
-          fc.beginPath(); fc.moveTo(cx-width*0.17,y-height*0.02);
-          fc.lineTo(cx,y+height*0.095); fc.lineTo(cx+width*0.17,y-height*0.02); fc.stroke();
-          fc.textAlign = 'center'; fc.fillStyle = white ? '#151515' : '#fafafa';
-          const logo = await jerseyLogo(white, root);
-          const mid = Math.min(mw-1, Math.max(0, Math.round(cx*mw/w)));
-          let neck = Math.max(0,Math.floor(torsoTop));
-          while (neck < Math.min(bottom,mh-1) && labels[neck*mw+mid] !== 4) neck++;
-          const start = Math.max(y + height*0.12, (neck+2)*h/mh);
-          const space = Math.max(0, Math.min(y+height,(bottom+1)*h/mh)-start);
-          // The upper shoulder patch, chest wordmark and central number have distinct anchors.
-          const emblemCX = cx - width*0.30;
-          const emblemColumn = Math.max(0,Math.min(mw-1,Math.round(emblemCX*mw/w)));
-          let shoulder = top;
-          while (shoulder < Math.min(chest,mh-1) && labels[shoulder*mw+emblemColumn] !== 4) shoulder++;
-          const emblemSize = Math.min(width*0.09,height*0.13);
-          const emblemY = shoulder*h/mh + emblemSize*0.40;
-          const emblemCrop = logo.height*0.45;
-          fc.drawImage(logo,(logo.width-emblemCrop)/2,0,emblemCrop,emblemCrop,
-            emblemCX-emblemSize/2,emblemY,emblemSize,emblemSize);
-          const cropY = logo.height*0.45, cropH = logo.height*0.39;
-          const logoWidth = Math.min(width*0.49, space*0.29*logo.width/cropH);
-          const logoHeight = logoWidth*cropH/logo.width;
-          fc.drawImage(logo,0,cropY,logo.width,cropH,cx-logoWidth/2,start,logoWidth,logoHeight);
-          const digitSize = Math.min(width*0.34,space*0.48);
-          fc.font = 'bold ' + digitSize + 'px sans-serif';
-          fc.fillText(number,cx,start+logoHeight+digitSize*0.92);
-        }
-        fc.globalCompositeOperation = 'destination-in'; fc.drawImage(clothes,0,0,w,canvasH);
-        ctx.drawImage(fabric,0,0);
+        const bodyCenter = faceCount ? cx*0.25+(faceX/faceCount*w/mw)*0.75 : cx;
+        drawJersey(cloth,bodyCenter,shoulder,kitWidth,kitHeight,white,number,await jerseyLogo(white,root),
+          samples ? skin.map(v=>v/samples) : null);
+        ctx.drawImage(jersey,0,0);
+        ctx.globalCompositeOperation = 'source-over';
+      } else {
+        ctx.globalCompositeOperation = 'destination-in';ctx.drawImage(matte,0,0,w,canvasH);
       }
-      ctx.globalCompositeOperation = 'destination-in';ctx.drawImage(matte,0,0,w,canvasH);
       let framed = out;
       if (faceCount && faceEnd-faceStart > mh*0.07) {
         framed = new OffscreenCanvas(960,1000);
