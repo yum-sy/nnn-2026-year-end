@@ -22,7 +22,7 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
   const card = session.card!;
   const [flipped, setFlipped] = useState(false);
   const [focus, setFocus] = useState(false);
-  const [sheet, setSheet] = useState<'save' | 'more' | 'regen' | 'public' | null>(null);
+  const [sheet, setSheet] = useState<'save' | 'more' | 'regen' | 'public' | 'leave' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [stage, size] = useCardFit<HTMLDivElement>();
   const left = session.generationsMax - session.generationsUsed;
@@ -82,7 +82,9 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
     <main className={`screen cardpage ${focus ? 'is-focus' : ''}`}>
       {!focus && (
         <header className="topbar">
-          <Logo className="topbar-logo" />
+          <button type="button" className="topbar-home" aria-label="팀 로고 · 처음 화면으로 나가기" onClick={() => setSheet('leave')}>
+            <Logo className="topbar-logo" />
+          </button>
           <div className="chances" aria-label={`생성 ${session.generationsUsed}회, 남은 기회 ${left}회`}>
             {session.generationsUsed} / {session.generationsMax} CREATED · {left} CHANCE{left === 1 ? '' : 'S'} LEFT
           </div>
@@ -132,6 +134,17 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
         <div className="stack">
           <button className="btn btn-primary" onClick={() => setSheet('save')}>현재 카드 저장</button>
           <button className="btn btn-danger" disabled={left <= 0} onClick={onRegenerate}>재생성</button>
+          <button className="btn btn-ghost" onClick={() => setSheet(null)}>취소</button>
+        </div>
+      </Modal>
+
+      <Modal open={sheet === 'leave'} onClose={() => setSheet(null)} label="처음 화면으로 나가기">
+        <h2 className="modal-title">처음 화면으로</h2>
+        <p className="modal-text">
+          나가도 카드와 생성 횟수는 유지됩니다.<br />같은 이름을 입력하면 다시 돌아옵니다.
+        </p>
+        <div className="stack">
+          <button className="btn btn-primary" onClick={onLogout}>나가기</button>
           <button className="btn btn-ghost" onClick={() => setSheet(null)}>취소</button>
         </div>
       </Modal>
