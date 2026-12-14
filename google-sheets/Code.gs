@@ -243,11 +243,10 @@ function splitRosterPositions(){
 }
 function simpleRoster(book){
  const sheet=book.getSheetByName(SIMPLE[0]);
- const jersey=sheet.getRange('C1').getValue()==='등번호';
- const split=jersey||sheet.getRange('D1').getValue()==='부 포지션';
- const input=sheet.getRange(2,1,15,jersey?15:split?14:13).getValues();
- if(!split)input.forEach(row=>row.splice(3,0,''));
- if(!jersey)input.forEach(row=>row.splice(2,0,''));
+ const headers=comparisonHeaders(sheet);
+ const labels=[headers[0],'이름','등번호','주 포지션','부 포지션','농구 시그니처','컴페리즌','선수 설명',...AREAS,'승인'];
+ const indices=labels.map(label=>columnIndex(headers,label));
+ const input=sheet.getRange(2,1,15,headers.length).getValues().map(row=>indices.map(i=>row[i]));
  const calc=book.getSheetByName(SIMPLE[1]).getRange('A2:S16').getValues();
  const tables=TABS.map(()=>[]);
  const comparisons=new Map();
@@ -308,21 +307,29 @@ function addJerseyColumn(){
  if([input,final].some(s=>s.getRange('C1').getValue()!=='등번호'||s.getRange('D1').getValue()!=='주 포지션')||final.getRange('O2').getDisplayValue().startsWith('#'))throw Error('등번호 열 확인 실패');
 }
 
+function comparisonHeaders(sheet){return sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0];}
+function columnIndex(headers,label){const i=headers.indexOf(label);if(i<0)throw Error(label+' 열 확인');return i;}
 function setupComparisonColumn(){
  const book=SpreadsheetApp.getActive(),input=book.getSheetByName(SIMPLE[0]),final=book.getSheetByName(SIMPLE[2]);
- const header=input.getRange('G1').getValue();
- if(!['재미 시그니처','컴페리즌'].includes(header)||input.getRange('F1').getValue()!=='농구 시그니처')throw Error('시그니처 열 확인');
- if(header==='재미 시그니처'){
-  const range=input.getRange('G2:G16'),old=range.getDisplayValues();
-  range.setNotes(old.map(([v])=>[v?'이전 재미 시그니처 · '+v:'']));
-  range.clearContent();
+ for(const sheet of [input,final]){
+  const h=comparisonHeaders(sheet), idx=h.includes('컴페리즌')?h.indexOf('컴페리즌'):columnIndex(h,'재미 시그니처');
+  if(sheet===input&&h[idx]==='재미 시그니처'){
+   const r=sheet.getRange(2,idx+1,15);
+   r.setNotes(r.getDisplayValues().map(([v])=>[v?'이전 재미 시그니처 · '+v:'']));
+   r.clearContent();
+  }
+  sheet.getRange(1,idx+1).setValue('컴페리즌').setNote('플레이 스타일이 닮은 실제 농구선수 한 명. 예: 크리스 폴. 선택 입력.');
  }
- for(const s of [input,final])s.getRange('G1').setValue('컴페리즌').setNote('플레이 스타일이 닮은 실제 농구선수 한 명. 예: 크리스 폴. 선택 입력.');
- const statuses=[];
+ const h=comparisonHeaders(input),f=comparisonHeaders(final),forms=[],names=['이름','주 포지션','농구 시그니처','선수 설명',...AREAS];
  for(let r=2;r<=16;r++){
-  const ref=c=>"'선수 입력'!"+c+r;
-  statuses.push(['=IF(COUNTA('+ref('B')+','+ref('D')+','+ref('F')+','+ref('H')+':N'+r+')<10,"입력 중",IF('+ref('D')+'='+ref('E')+',"포지션 중복",IF('+ref('O')+',"승인 완료","승인 대기")))']);
+  const ref=n=>"'선수 입력'!"+input.getRange(r,columnIndex(h,n)+1).getA1Notation();
+  forms.push(['=IF(COUNTA('+names.map(ref).join(',')+')<10,"입력 중",IF('+ref('주 포지션')+'='+ref('부 포지션')+',"포지션 중복",IF('+ref('승인')+',"승인 완료","승인 대기")))']);
  }
- final.getRange('O2:O16').setFormulas(statuses);
+ final.getRange(2,columnIndex(f,'상태')+1,15).setFormulas(forms);
+ const cmp=columnIndex(h,'컴페리즌')+1;
+ final.getRange(2,columnIndex(f,'컴페리즌')+1,15).setFormulas(Array.from({length:15},(_,i)=>{
+  const ref="'선수 입력'!"+input.getRange(i+2,cmp).getA1Notation();
+  return ['=IF('+ref+'="","",'+ref+')'];
+ }));
  SpreadsheetApp.flush();
 }
