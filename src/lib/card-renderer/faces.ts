@@ -11,13 +11,14 @@ const ko = (w: number) => (s: number) => `${w} ${s}px ${FONT_KO}`;
 const metalV = (ctx: Ctx, c: ConditionSpec, y0: number, y1: number) => linear(ctx, 0, y0, 0, y1, [c.metal[2], c.metal[1], c.metal[2], c.metal[1], c.metal[0]]);
 const metalH = (ctx: Ctx, c: ConditionSpec, x0: number, x1: number) => linear(ctx, x0, 0, x1, 0, [c.metal[0], c.metal[1], c.metal[2], c.metal[1], c.metal[0]]);
 
-function drawComparison(ctx: Ctx, card: Card, x: number, y: number, width: number) {
+/** 컴패리즌 선수: 작은 머리말 아래에 이름을 한 줄로 그린다. y는 머리말의 기준선. */
+function drawComparison(ctx: Ctx, card: Card, labelColor: string, x: number, y: number, width: number, labelSize: number, nameSize: number) {
   if (!card.player.comparisonPlayer) return;
-  const text = '컴페리즌 · ' + card.player.comparisonPlayer;
-  const [size, label] = fitLine(ctx, text, ko(700), 36, width, 0, 18);
-  ctx.font = ko(700)(size);
-  ctx.fillStyle = '#fff';
-  ctx.fillText(label, x, y);
+  ctx.font = ko(700)(labelSize); ctx.fillStyle = labelColor;
+  ctx.fillText('컴패리즌', x, y);
+  const [size, name] = fitLine(ctx, card.player.comparisonPlayer, ko(700), nameSize, width, 0, 20);
+  ctx.font = ko(700)(size); ctx.fillStyle = '#fff';
+  ctx.fillText(name, x, y + nameSize * 1.22);
 }
 
 function shadow(ctx: Ctx, blur = 12, color = 'rgba(0,0,0,.85)', oy = 3) { ctx.shadowColor = color; ctx.shadowBlur = blur; ctx.shadowOffsetY = oy; }
@@ -113,7 +114,7 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, lo
     ctx.font = en(700)(s); ctx.fillStyle = '#fff'; spaced(ctx, skName, x + 80, y + h / 2 + s * 0.34, 2 * (s / 36));
   });
 
-  drawComparison(ctx, card, cx + 35, 1630, R - cx - 45);
+  drawComparison(ctx, card, c.soft, cx + 26, 1606, R - cx - 26, 21, 34);
 
   // 시즌·한정판·고유번호
   const foot = `2026 YEAR-END EDITION  •  LIMITED EDITION  •  ${card.serial}`;
@@ -201,7 +202,11 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
     ctx.fillStyle = 'rgba(255,255,255,.86)';
     paragraph(ctx, sk.description, sx + 22, y + 100, w - 44, 70, ko(400), 24, 1.42, 17);
   });
-  drawComparison(ctx, card, sx + 22, 944, R - sx - 44);
+  if (p.comparisonPlayer) {
+    const y = 878, w = R - sx;
+    rr(ctx, sx, y, w, 152, 14); ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.fill(); ctx.strokeStyle = rgba(f.primary, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
+    drawComparison(ctx, card, f.secondary, sx + 22, y + 52, w - 44, 26, 42);
+  }
   rule(1076);
 
   // 세부 능력치 18개
