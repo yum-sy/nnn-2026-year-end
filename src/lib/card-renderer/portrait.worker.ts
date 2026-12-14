@@ -27,6 +27,43 @@ const jaw = [234,93,132,58,172,136,150,149,176,148,152,377,400,378,379,365,397,2
  * 화보의 배경을 버리고 카드 배경·이펙트 위에 인물을 올리기 위한 것. 유니폼은 건드리지 않는다.
  * 인물을 조금 줄이고 머리 위에 여백을 둬, 가슴 인쇄가 아래 정보 패널에 가리지 않게 한다.
  */
+// The selfie model segments people but can discard a basketball touching a hand.
+// Look for a round patch of orange leather whose rim meets the player's mask.
+function retainBasketball(person: OffscreenCanvasRenderingContext2D, matte: OffscreenCanvasRenderingContext2D) {
+  const w = 100, h = Math.round(w * person.canvas.height / person.canvas.width);
+  const probe = surface(w, h);
+  probe.drawImage(person.canvas, 0, 0, w, h);
+  const rgb = probe.getImageData(0, 0, w, h).data;
+  probe.clearRect(0, 0, w, h);
+  probe.drawImage(matte.canvas, 0, 0, w, h);
+  const mask = probe.getImageData(0, 0, w, h).data;
+  const orange = (i: number) => rgb[i] > 66 && rgb[i] > 1.46 * rgb[i+1] && rgb[i+1] > 1.32 * rgb[i+2] && rgb[i]-rgb[i+2] > 52;
+  const angles = Array.from({length: 24}, (_, i) => [Math.cos(i*Math.PI/12), Math.sin(i*Math.PI/12)]);
+  let best = 0.68, circle: number[] | undefined;
+  for (let y=Math.floor(h*.42); y<h-6; y++) for (let x=4; x<w-4; x++) {
+    if (!orange(4*(y*w+x))) continue;
+    for (let radius=7; radius<=23; radius++) {
+      let inside=0, outside=0, touches=0, samples=0;
+      for (const [dx,dy] of angles) {
+        const index=(scale:number)=> {
+          const px=Math.round(x+scale*radius*dx), py=Math.round(y+scale*radius*dy);
+          return px<0||px>=w||py<0||py>=h ? -1 : 4*(py*w+px);
+        };
+        const inner=index(.85), outer=index(1.09);
+        if(inner<0 || outer<0) continue;
+        samples++;
+        inside+=Number(orange(inner)); outside+=Number(orange(outer)); touches+=Number(mask[outer+3]>128 || mask[inner+3]>128);
+      }
+      const score=(inside-outside)/Math.max(1,samples);
+      if(samples>=18 && touches>=2 && score>best) {best=score;circle=[x,y,radius];}
+    }
+  }
+  if(circle) {
+    const scale=matte.canvas.width/w;
+    matte.beginPath(); matte.arc(circle[0]*scale,circle[1]*scale,circle[2]*scale,0,2*Math.PI); matte.fill();
+  }
+}
+
 async function cutout(image: ImageBitmap, root: string) {
   models ??= loadModels(root);
   const [segmenter] = await models;
@@ -48,6 +85,7 @@ async function cutout(image: ImageBitmap, root: string) {
     if (count < labels.length * 0.12 || face < labels.length * 0.015) throw Error('No person');
     top = top * h / mh; left = left * w / mw; right = (right + 1) * w / mw;
     matte.putImageData(pixels, 0, 0);
+    retainBasketball(person, matte);
     person.globalCompositeOperation = 'destination-in';
     person.drawImage(matte.canvas, 0, 0, w, h);
   } finally { segmented.close(); }
