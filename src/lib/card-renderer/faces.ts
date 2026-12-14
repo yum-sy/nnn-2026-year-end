@@ -78,7 +78,7 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, lo
   const ns = fitFont(ctx, p.nameKo, ko(900), 102, R - L - numW, 0, 40);
   ctx.font = ko(900)(ns);
   shadow(ctx); ctx.fillStyle = linear(ctx, 0, 1250, 0, 1340, ['#ffffff', '#ffffff', c.soft]); ctx.fillText(p.nameKo, L - 4, 1334); noShadow(ctx);
-  const [ks, nick] = fitLine(ctx, p.nickname.toUpperCase(), en(600), 40, R - L - 10, 7, 24);
+  const [ks, nick] = fitLine(ctx, (p.nickname === p.nameKo ? '' : p.nickname.toUpperCase()), en(600), 40, R - L - 10, 7, 24);
   ctx.font = en(600)(ks); ctx.fillStyle = f.secondary; spaced(ctx, nick, L, 1390, 7 * (ks / 40));
 
   // 대표 능력치 6개
@@ -88,7 +88,7 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, lo
     const x = L + cw * (i + 0.5);
     if (i) { ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(L + cw * i, 1434, 1.5, 112); }
     ctx.textAlign = 'center';
-    ctx.font = en(800)(88); ctx.fillStyle = '#fff'; shadow(ctx, 8); ctx.fillText(String(card.stats[m.key] ?? '--'), x, 1504); noShadow(ctx);
+    ctx.font = en(800)(88); ctx.fillStyle = '#fff'; shadow(ctx, 8); ctx.fillText((['B-', 'B', 'B+', 'A-', 'A', 'A+', 'S-', 'S', 'S+'][[72,76,80,84,88,92,95,97].filter(cut => card.stats[m.key] >= cut).length]), x, 1504); noShadow(ctx);
     ctx.font = en(600)(30); ctx.fillStyle = c.soft; spaced(ctx, m.key, x + 2, 1543, 5, 'center');
     ctx.textAlign = 'left';
   });
@@ -146,7 +146,7 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   const ns = fitFont(ctx, p.nameKo, ko(900), 70, hw, 0, 34);
   ctx.font = ko(900)(ns); ctx.fillStyle = '#fff'; ctx.fillText(p.nameKo, hx, 186);
   const subW = R - sideW - hx;
-  const [ks, nick] = fitLine(ctx, p.nickname.toUpperCase(), en(600), 34, subW, 5, 22);
+  const [ks, nick] = fitLine(ctx, (p.nickname === p.nameKo ? '' : p.nickname.toUpperCase()), en(600), 34, subW, 5, 22);
   ctx.font = en(600)(ks); ctx.fillStyle = f.secondary; spaced(ctx, nick, hx, 232, 5 * (ks / 34));
   const meta = [p.positions.join(' / '), p.nameEn, p.jerseyNumber ? `#${p.jerseyNumber}` : null].filter(Boolean).join('  •  ');
   const [ms, metaText] = fitLine(ctx, meta, en(600), 28, subW, 2, 20);

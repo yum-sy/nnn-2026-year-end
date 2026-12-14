@@ -116,6 +116,7 @@ function assemble(tables,all){
 }
 function readRoster(all){
  const book=SpreadsheetApp.getActive();
+ if(book.getSheetByName('선수 입력'))return simpleRoster(book);
  return assemble(TABS.map((name,i)=>{
   const s=book.getSheetByName(name);
   if(!s||JSON.stringify(s.getRange(1,1,1,HEAD[i].length).getValues()[0])!==JSON.stringify(HEAD[i]))throw Error(name+' 시트 또는 헤더 확인');
@@ -174,4 +175,60 @@ function lastSync(){
  if(!s||s.getLastRow()<2){SpreadsheetApp.getUi().alert('동기화 기록이 없습니다.');return;}
  const [id,date,ok,total,added,updated,same,skipped,error]=s.getRange(s.getLastRow(),1,1,9).getValues()[0];
  SpreadsheetApp.getUi().alert(syncSummary({success:ok,syncedAt:date,totalPlayers:total,insertedCount:added,updatedCount:updated,unchangedCount:same,skippedCount:skipped,errors:error?[error]:[],syncId:id}));
+}
+
+const SIMPLE=['선수 입력','능력치 계산','최종 데이터'];
+const GRADES=['B-','B','B+','A-','A','A+','S-','S','S+'];
+const POINTS=[70,74,78,82,86,90,93,96,98];
+const AREAS=['슈팅','마무리','플레이메이킹','수비','리바운드','피지컬'];
+function setupSimpleRoster(){
+ const book=SpreadsheetApp.getActive();
+ if(SIMPLE.some(n=>book.getSheetByName(n)))throw Error('간편 시트가 이미 있습니다. 기존 입력을 보존합니다.');
+ const old=TABS.map(n=>book.getSheetByName(n).getDataRange().getValues().slice(1));
+ const [input,calc,final]=SIMPLE.map(n=>book.insertSheet(n));
+ const heads=[['번호','이름','포지션','농구 시그니처','재미 시그니처','선수 설명',...AREAS,'승인'],['번호',...HEAD[2].slice(2,20)],['번호','이름','포지션','농구 시그니처','재미 시그니처','선수 설명',...AREAS,'상태']];
+ const rows=Array.from({length:15},(_,i)=>{
+  const [b,,a,k,e]=old.map(t=>t.find(r=>Number(r[0])===i+1)||[]);
+  return [i+1,b[1]||'',b[4]||'',k[6]||k[2]||'',k[11]||k[7]||'',e[2]||'',...AREAS.map((_,g)=>{
+   const v=a.slice(2+3*g,5+3*g);if(v.length!==3||!v.every(Number.isFinite))return '';
+   const avg=v.reduce((x,y)=>x+y,0)/3;return GRADES[POINTS.reduce((j,x,k)=>Math.abs(x-avg)<Math.abs(POINTS[j]-avg)?k:j,0)];
+  }),false];
+ });
+ [input,calc,final].forEach((s,i)=>{
+  s.getRange(1,1,1,heads[i].length).setValues([heads[i]]).setBackground('#17364a').setFontColor('#ffffff').setFontWeight('bold');
+  s.setFrozenRows(1);s.setFrozenColumns(1);s.getRange('A2:A16').setNumberFormat('00');
+  s.setColumnWidth(1,56);s.setRowHeights(2,15,42);
+ });
+ input.getRange('M2:M16').insertCheckboxes();input.getRange('A2:M16').setValues(rows);
+ input.getRange('C2:C16').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(POS,true).setAllowInvalid(false).build());
+ input.getRange('G2:L16').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(GRADES,true).setAllowInvalid(false).build());
+ input.getRange('D1:F1').setNotes([['예: 속공 때 빈 동료를 찾아 정확히 패스한다.','예: 타임아웃마다 간식을 챙긴다.','예: 코트 전체를 보며 공격 속도를 조절하는 가드.']]);
+ [input,final].forEach(s=>{s.setColumnWidths(4,3,245);s.getRange('D2:F16').setWrap(true)});
+ const lookup=GRADES.map((g,i)=>'"'+g+'",'+POINTS[i]).join(',');
+ const builds=[],outputs=[];
+ for(let r=2;r<=16;r++){
+  const ref=c=>"'선수 입력'!"+c+r;
+  builds.push(['='+ref('A'),...Array.from({length:18},(_,k)=>{
+   const c=ref(String.fromCharCode(71+Math.floor(k/3)));
+   return '=IF('+c+'="","",SWITCH('+c+','+lookup+')'+['-1','+0','+1'][k%3]+')';
+  })]);
+  outputs.push([...Array.from({length:12},(_,k)=>'=IF('+ref(String.fromCharCode(65+k))+'="","",'+ref(String.fromCharCode(65+k))+')'),'=IF(COUNTA(\'선수 입력\'!B'+r+':L'+r+')<11,"입력 중",IF('+ref('M')+',"승인 완료","승인 대기"))']);
+ }
+ calc.getRange('A2:S16').setFormulas(builds);final.getRange('A2:M16').setFormulas(outputs);
+ for(const s of [calc,final])s.protect().setDescription('자동 계산').setWarningOnly(true);
+ for(const n of [...TABS,'동기화 기록'])book.getSheetByName(n)?.hideSheet();
+ book.setActiveSheet(input);SpreadsheetApp.flush();
+}
+function simpleRoster(book){
+ const input=book.getSheetByName(SIMPLE[0]).getRange('A2:M16').getValues();
+ const calc=book.getSheetByName(SIMPLE[1]).getRange('A2:S16').getValues();
+ const tables=TABS.map(()=>[]);
+ input.forEach(([n,name,pos,basket,humor,bio,...rest],i)=>{
+  const approved=rest[6]===true;
+  tables[0].push([n,name,'','',pos,'',name,true,approved?'APPROVED':'DRAFT']);
+  tables[1].push([n]);tables[2].push([n,name,...calc[i].slice(1)]);
+  tables[3].push([n,name,'농구 시그니처','basketball','농구','',basket,'재미 시그니처','humor','재미','',humor]);
+  tables[4].push([n,name,bio,'VISION','Natural stance','Focused','Eye level','Arena lighting','Natural texture','AUTO']);
+ });
+ return assemble(tables,false);
 }
