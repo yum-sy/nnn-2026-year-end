@@ -181,7 +181,11 @@ input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-ca
 .holo.is-flipped .holo-flip { transform: rotateY(180deg); }
 .holo-face { position: absolute; inset: 0; border-radius: 4.5% / 3%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; background: #0b0c11; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 44px color-mix(in srgb, var(--holo-glow, #ffd35a) 30%, transparent); }
 .holo-back { transform: rotateY(180deg); }
-.card-canvas { opacity: 0; transition: opacity 0.3s; } .card-canvas.is-ready { opacity: 1; }
+/* 카드가 그려지기 전(인물 합성 등으로 몇 초 걸릴 수 있다)에는 가운데에 진행 표시를 띄운다. 기준 상자는 카드 면(.holo-face)이나 컬렉션 칸(.slot)이다. */
+.card-canvas canvas { animation: card-in 0.3s both; }
+@keyframes card-in { from { opacity: 0; } }
+.card-canvas:not(.is-ready)::before { content: ''; position: absolute; inset: 0; margin: auto; width: clamp(14px, 12%, 36px); aspect-ratio: 1; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, 0.22); border-top-color: var(--gold-light); animation: spin 0.8s linear infinite; }
+.holo-face .card-canvas:not(.is-ready)::after { content: '카드 준비 중…'; position: absolute; left: 0; right: 0; top: calc(50% + 34px); text-align: center; font-size: 14px; letter-spacing: 0.04em; color: var(--silver); }
 .holo-shine, .holo-glare { position: absolute; inset: 0; pointer-events: none; }
 .holo-shine { mix-blend-mode: color-dodge; opacity: 0.22; background-size: 260% 260%; background-position: var(--mx) var(--my); transition: opacity 0.3s; animation: holo-idle 7s ease-in-out infinite alternate;
   background-image: linear-gradient(115deg, transparent 22%, rgba(255, 200, 70, 0.9) 36%, rgba(255, 255, 255, 0.85) 45%, rgba(255, 160, 50, 0.85) 54%, transparent 70%); }
