@@ -71,7 +71,7 @@ async function cutout(image: ImageBitmap, root: string) {
   const w = Math.round(image.width * ratio), h = Math.round(image.height * ratio);
   const person = surface(w, h); person.drawImage(image, 0, 0, w, h);
   const segmented = segmenter.segment(person.canvas);
-  let top = h, left = w, right = 0;
+  let top = h, bottom = 0, left = w, right = 0;
   try {
     const mask = segmented.categoryMask!, mw = mask.width, mh = mask.height;
     const matte = surface(mw, mh), pixels = matte.createImageData(mw, mh), labels = mask.getAsUint8Array();
@@ -79,22 +79,23 @@ async function cutout(image: ImageBitmap, root: string) {
     for (let i = 0; i < labels.length; i++) if (labels[i] !== 0) {
       pixels.data[i * 4 + 3] = 255; count++; if (labels[i] === 3) face++;
       const x = i % mw, y = (i - x) / mw;
-      if (y < top) top = y; if (x < left) left = x; if (x > right) right = x;
+      if (y < top) top = y; if (y > bottom) bottom = y; if (x < left) left = x; if (x > right) right = x;
     }
     // 인물을 제대로 못 찾았으면(얼굴이 없거나 너무 작으면) 오리지 않는다. 호출 측이 원래 화보를 그대로 쓴다
     if (count < labels.length * 0.12 || face < labels.length * 0.015) throw Error('No person');
-    top = top * h / mh; left = left * w / mw; right = (right + 1) * w / mw;
+    bottom = (bottom + 1) * h / mh; top = top * h / mh; left = left * w / mw; right = (right + 1) * w / mw;
     matte.putImageData(pixels, 0, 0);
     retainBasketball(person, matte);
     person.globalCompositeOperation = 'destination-in';
     person.drawImage(matte.canvas, 0, 0, w, h);
   } finally { segmented.close(); }
   const W = 1200, H = 1250;
-  // Keep the complete portrait above the jersey fade and rarity badge.
-  const k = Math.min(0.9 * W / w, (1040 - 56) / Math.max(1, h - top));
+  // The LEGENDARY strip starts at y=1168 on the card canvas.
+  const portraitBottom = 1160;
+  const k = Math.min(0.9 * W / w, (portraitBottom - 56) / Math.max(1, bottom - top));
   const frame = surface(W, H);
   const dx = Math.min(Math.max(W / 2 - ((left + right) / 2) * k, 0), W - w * k); // 인물 중심을 가운데로, 화보가 사진 영역을 벗어나지 않는 범위에서
-  const dy = 56 - top * k;
+  const dy = portraitBottom - bottom * k;
   frame.drawImage(person.canvas, dx, dy, w * k, h * k);
   return frame.canvas.transferToImageBitmap();
 }
