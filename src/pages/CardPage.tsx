@@ -52,6 +52,11 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
     } catch (e) { notify(errorMessage(e)); }
   };
 
+  const refreshPortrait = async () => {
+    const fresh = await api.getSession(session.token, session.playerName);
+    return fresh.card?.id === card.id ? fresh.card : null;
+  };
+
   const toggleFocus = () => {
     const next = !focus;
     setFocus(next);
@@ -88,7 +93,7 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
         {!focus && <button className="act" onClick={() => setSheet('more')}><i aria-hidden="true">⋯</i><span>더보기</span></button>}
       </nav>
 
-      <SaveSheet card={card} open={sheet === 'save'} onClose={() => setSheet(null)} notify={notify} />
+      <SaveSheet card={card} refresh={refreshPortrait} open={sheet === 'save'} onClose={() => setSheet(null)} notify={notify} />
 
       <Modal open={sheet === 'more'} onClose={() => setSheet(null)} label="더보기">
         <h2 className="modal-title">{card.player.nameKo}</h2>
