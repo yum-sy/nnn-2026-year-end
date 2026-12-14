@@ -12,7 +12,7 @@ export function cardPortraitDirection(card: {id:string; jerseyNumber?:string|nul
 const prompt = [
  'Photoreal basketball media-day portrait. Preserve facial identity and hairstyle. Match the face, jaw, neck and arms in texture, lighting and skin tone.',
  'All poses wear the same sleeveless V-neck mesh uniform. BLACK means black fabric with white trim, lettering and number; WHITE means white fabric with black trim, lettering and number.',
- 'Sew the small NNN basketball crest on the viewer-left upper chest near the shoulder, and the vertical red-white-blue NBA patch at the same height on viewer-right.',
+ 'Sew the small NNN basketball crest on the viewer-left upper chest near the shoulder, using a single thread color for ALL lettering, basketball artwork and outlines: pure white on the BLACK jersey, pure black on the WHITE jersey. Let the jersey fabric show through the gaps. Use no orange, gold or other colored thread in this team crest. Keep the separate viewer-right vertical NBA patch in its original red, white and blue.',
  'Sew exactly three large, gently arched block letters NNN across the upper chest. Center the exact jerseyNumber in contrasting athletic digits on the middle chest below NNN, separated by clear fabric. Keep every digit fully visible.',
  'Use the selected pose and framing. Keep the head, both shoulder caps and full chest inside the central 80 percent of the width. Include the waistband below the number; leave clear space between lettering, arms and ball. No card overlays.',
  'Approved direction: ',
