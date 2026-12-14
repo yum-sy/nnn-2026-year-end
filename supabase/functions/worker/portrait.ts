@@ -1,8 +1,7 @@
 const poses = [
  'Front-facing media day portrait, arms relaxed.',
- 'Three-quarter stance holding a ball low beside the hip, face turned toward the camera.',
- 'Set-shot preparation, ball beside the shooting shoulder and outside the chest lettering, eyes toward camera.',
- 'Ready stance with one hand dribbling low to the side, shoulders angled slightly toward camera.',
+ 'Three-quarter stance holding a ball low beside the hip, face turned toward camera. Frame the relaxed free arm against the hip; crop the entire figure at one hip-level boundary, with no dangling fingers below the crop.',
+ 'Three-quarter low lateral dribble outside knee, hips slightly raised, moderate knee bend. Natural adult arm and leg proportions, visible thighs and calves, waist-height telephoto view from a distance; frame the whole figure and ball.',
 ]
 export function cardPortraitDirection(card: {id:string; jerseyNumber?:string|null; direction:Record<string,unknown>}) {
  // Two independent random bytes of the saved card UUID keep worker retries consistent.
@@ -10,7 +9,7 @@ export function cardPortraitDirection(card: {id:string; jerseyNumber?:string|nul
  return {...card.direction, uniformPreference:parseInt(bytes.slice(0,2),16)%2?'WHITE':'BLACK',
   pose:poses[parseInt(bytes.slice(2,4),16)%poses.length], jerseyNumber:card.jerseyNumber??''}
 }
-const prompt='Create a photorealistic basketball media-day portrait. Faithfully preserve the reference facial identity and hairstyle. Integrate face, jaw shadow, neck and arms with continuous natural skin tone, texture and studio lighting. Use the specified jersey color and pose. Brooklyn-inspired team jersey: bold arched NNN chest letters, centered specified jersey number, NNN basketball crest on viewer left shoulder, vertical red-white-blue NBA patch on viewer right shoulder. Contrast ink against jersey. Keep markings and face visible in vertical waist-up framing. No card frame or overlays. Approved direction: '
+const prompt='Create a photorealistic basketball media-day portrait. Faithfully preserve the reference facial identity and hairstyle. Integrate face, jaw shadow, neck and arms with continuous natural skin tone, texture and studio lighting. Use the specified jersey color and pose. Brooklyn-inspired team jersey: bold arched NNN chest letters, centered specified jersey number, NNN basketball crest on viewer left shoulder, vertical red-white-blue NBA patch on viewer right shoulder. Contrast ink against jersey. Keep markings and face visible in a vertical composition framed for the specified pose. No card frame or overlays. Approved direction: '
 
 type EditResult = {photo:Blob} | {retryAt:Date}
 
