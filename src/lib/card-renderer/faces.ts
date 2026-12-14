@@ -116,7 +116,13 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBit
     ctx.font = en(700)(s); ctx.fillStyle = '#fff'; spaced(ctx, skName, x + 80, y + h / 2 + s * 0.34, 2 * (s / 36));
   });
 
-  drawComparison(ctx, card, c.soft, cx + 26, 1606, R - cx - 26, 21, 34);
+  if (p.comparisonPlayer) { // 왼쪽 스킬 칸과 같은 모양의 칸
+    const x = cx + 10, w = R - x, y = 1582, h = 74;
+    rr(ctx, x, y, w, h, 12);
+    ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill();
+    ctx.strokeStyle = rgba(f.primary, 0.65); ctx.lineWidth = 2; ctx.stroke();
+    drawComparison(ctx, card, f.secondary, x + 20, y + 29, w - 40, 24, 30);
+  }
 
   // 시즌·한정판·고유번호
   const foot = `2026 YEAR-END EDITION  •  LIMITED EDITION  •  ${card.serial}`;
@@ -165,8 +171,13 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   // 선수 소개
   title('SCOUTING REPORT', L, 350);
   ctx.fillStyle = 'rgba(255,255,255,.9)';
-  paragraph(ctx, p.bio, L, 372, R - L, p.scoutingNote ? 145 : 214, ko(400), 33, 1.55, 22);
-  if (p.scoutingNote) paragraph(ctx, p.scoutingNote, L, 530, R - L, 65, ko(400), 23, 1.25, 18);
+  const bioH = paragraph(ctx, p.bio, L, 372, R - L, p.scoutingNote ? 145 : 214, ko(400), 33, 1.55, 22);
+  if (p.scoutingNote) { // 소개 글 바로 아래에 강조색 한 줄 인용으로 붙인다
+    const ny = 372 + bioH + 14;
+    ctx.fillStyle = f.secondary;
+    const noteH = paragraph(ctx, p.scoutingNote, L + 20, ny, R - L - 20, Math.max(34, 594 - ny), ko(500), 27, 1.3, 18);
+    ctx.fillRect(L, ny + 3, 5, noteH - 8);
+  }
   rule(606);
 
   // 레이더 차트
@@ -191,20 +202,27 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   // 시그니처 스킬 상세
   const sx = L + 490;
   title('SIGNATURE PLAY', sx, 650);
+  let skillH = 0;
   p.skills.filter(skill => skill.kind === 'BASKETBALL').slice(0, 1).forEach((sk, i) => {
     const y = 678 + i * 196, w = R - sx;
-    rr(ctx, sx, y, w, 180, 14); ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.fill(); ctx.strokeStyle = rgba(f.primary, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
+    // 설명 길이에 맞춘 칸 높이: 먼저 보이지 않게 그려 높이만 잰다
+    ctx.save(); ctx.globalAlpha = 0;
+    const descH = paragraph(ctx, sk.description, sx + 22, y + 83, w - 44, 89, ko(400), 28, 1.42, 17);
+    ctx.restore();
+    skillH = Math.max(132, Math.min(196, 83 + descH + 22));
+    rr(ctx, sx, y, w, skillH, 14); ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.fill(); ctx.strokeStyle = rgba(f.primary, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
     ctx.beginPath(); ctx.arc(sx + 46, y + 48, 30, 0, Math.PI * 2); ctx.fillStyle = linear(ctx, sx + 16, y + 18, sx + 76, y + 78, [c.metal[2], c.metal[1], c.metal[0]]); ctx.fill();
     drawIcon(ctx, sk.icon, sx + 46, y + 48, 38, c.ink, sk.kind);
     const [s, skName] = fitLine(ctx, sk.name, en(700), 36, w - 110, 1.5, 22);
     ctx.font = en(700)(s); ctx.fillStyle = '#fff'; spaced(ctx, skName, sx + 92, y + 46, 1.5 * (s / 36));
     ctx.fillStyle = 'rgba(255,255,255,.86)';
-    paragraph(ctx, sk.description, sx + 22, y + 83, w - 44, 89, ko(400), 24, 1.42, 17);
+    paragraph(ctx, sk.description, sx + 22, y + 83, w - 44, 89, ko(400), 28, 1.42, 17);
   });
   if (p.comparisonPlayer) {
-    const y = 878, w = R - sx;
-    rr(ctx, sx, y, w, 152, 14); ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.fill(); ctx.strokeStyle = rgba(f.primary, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
-    drawComparison(ctx, card, f.secondary, sx + 22, y + 52, w - 44, 26, 42);
+    // 스킬 칸 바로 아래부터 구분선 위까지 채운다
+    const y = skillH ? 678 + skillH + 16 : 678, w = R - sx, h = Math.min(220, 1052 - y);
+    rr(ctx, sx, y, w, h, 14); ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.fill(); ctx.strokeStyle = rgba(f.primary, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
+    drawComparison(ctx, card, f.secondary, sx + 22, y + h / 2 - 16, w - 44, 28, 46);
   }
   rule(1076);
 
