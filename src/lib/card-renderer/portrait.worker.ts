@@ -52,7 +52,9 @@ async function cutout(image: ImageBitmap, root: string) {
     const soft = surface(w, h); soft.filter = `blur(${Math.max(1.5, w / 400)}px)`; soft.drawImage(matte.canvas, 0, 0, w, h);
     person.globalCompositeOperation = 'destination-in'; person.drawImage(soft.canvas, 0, 0);
   } finally { segmented.close(); }
-  const W = 1200, H = 1250, k = 0.9 * W / w; // 폭을 꽉 채우는 크기의 90%
+  const W = 1200, H = 1250;
+  // Keep the complete portrait above the jersey fade and rarity badge.
+  const k = Math.min(0.9 * W / w, (1040 - 56) / Math.max(1, h - top));
   const frame = surface(W, H);
   const dx = Math.min(Math.max(W / 2 - ((left + right) / 2) * k, 0), W - w * k); // 인물 중심을 가운데로, 화보가 사진 영역을 벗어나지 않는 범위에서
   const dy = 56 - top * k;
