@@ -217,15 +217,35 @@ function setupSimpleRoster(){
  calc.getRange('A2:S16').setFormulas(builds);final.getRange('A2:M16').setFormulas(outputs);
  for(const s of [calc,final])s.protect().setDescription('자동 계산').setWarningOnly(true);
  for(const n of [...TABS,'동기화 기록'])book.getSheetByName(n)?.hideSheet();
- book.setActiveSheet(input);SpreadsheetApp.flush();
+ book.setActiveSheet(input);splitRosterPositions();
+}
+function splitRosterPositions(){
+ const book=SpreadsheetApp.getActive(),input=book.getSheetByName(SIMPLE[0]),final=book.getSheetByName(SIMPLE[2]);
+ for(const sheet of [input,final]){
+  const [primary,secondary]=sheet.getRange('C1:D1').getValues()[0];
+  if(primary==='포지션' && secondary==='농구 시그니처')sheet.insertColumnAfter(3);
+  else if(!(['포지션','주 포지션'].includes(primary) && ['', '부 포지션'].includes(secondary)))throw Error(sheet.getName()+' 포지션 열 확인');
+  sheet.getRange('C1:D1').setValues([['주 포지션','부 포지션']]).setNotes([['필수 · 주로 뛰는 포지션','선택 · 주 포지션과 다른 포지션']]);
+ }
+ input.getRange('C2:D16').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(POS,true).setAllowInvalid(false).build());
+ for(let r=2;r<=16;r++){
+  const ref=c=>"'선수 입력'!"+c+r;
+  final.getRange(r,4).setFormula('=IF('+ref('D')+'="","",'+ref('D')+')');
+  final.getRange(r,14).setFormula('=IF(COUNTA('+ref('B')+':C'+r+','+ref('E')+':M'+r+')<11,"입력 중",IF('+ref('C')+'='+ref('D')+',"포지션 중복",IF('+ref('N')+',"승인 완료","승인 대기")))');
+ }
+ SpreadsheetApp.flush();
+ if(input.getRange('D1').getValue()!=='부 포지션'||final.getRange('N2').getDisplayValue().startsWith('#'))throw Error('포지션 열 확인 실패');
 }
 function simpleRoster(book){
- const input=book.getSheetByName(SIMPLE[0]).getRange('A2:M16').getValues();
+ const sheet=book.getSheetByName(SIMPLE[0]);
+ const split=sheet.getRange('D1').getValue()==='부 포지션';
+ const input=sheet.getRange(2,1,15,split?14:13).getValues();
+ if(!split)input.forEach(row=>row.splice(3,0,''));
  const calc=book.getSheetByName(SIMPLE[1]).getRange('A2:S16').getValues();
  const tables=TABS.map(()=>[]);
- input.forEach(([n,name,pos,basket,humor,bio,...rest],i)=>{
+ input.forEach(([n,name,pos,secondary,basket,humor,bio,...rest],i)=>{
   const approved=rest[6]===true;
-  tables[0].push([n,name,'','',pos,'',name,true,approved?'APPROVED':'DRAFT']);
+  tables[0].push([n,name,'','',pos,secondary,name,true,approved?'APPROVED':'DRAFT']);
   tables[1].push([n]);tables[2].push([n,name,...calc[i].slice(1)]);
   tables[3].push([n,name,'농구 시그니처','basketball','농구','',basket,'재미 시그니처','humor','재미','',humor]);
   tables[4].push([n,name,bio,'VISION','Natural stance','Focused','Eye level','Arena lighting','Natural texture','AUTO']);
