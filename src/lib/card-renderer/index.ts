@@ -52,7 +52,7 @@ export async function ensureFonts(text = '') {
 
 export function cardText(card: Card) {
   const p = card.player;
-  return [p.nameKo, p.bio, p.scoutingNote ?? '', p.comparisonPlayer ?? '', '컴패리즌', ...p.skills.map((s) => s.description)].join('');
+  return [p.nameKo, p.bio, p.scoutingNote ?? '', p.comparisonPlayer ?? '', '컴페리즌', ...p.skills.map((s) => s.description)].join('');
 }
 
 export async function renderCard(card: Card, side: Side, scale = 1): Promise<HTMLCanvasElement> {

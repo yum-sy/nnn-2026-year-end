@@ -11,11 +11,11 @@ const ko = (w: number) => (s: number) => `${w} ${s}px ${FONT_KO}`;
 const metalV = (ctx: Ctx, c: ConditionSpec, y0: number, y1: number) => linear(ctx, 0, y0, 0, y1, [c.metal[2], c.metal[1], c.metal[2], c.metal[1], c.metal[0]]);
 const metalH = (ctx: Ctx, c: ConditionSpec, x0: number, x1: number) => linear(ctx, x0, 0, x1, 0, [c.metal[0], c.metal[1], c.metal[2], c.metal[1], c.metal[0]]);
 
-/** 컴패리즌 선수: 작은 머리말 아래에 이름을 한 줄로 그린다. y는 머리말의 기준선. */
+/** 컴페리즌 선수: 작은 머리말 아래에 이름을 한 줄로 그린다. y는 머리말의 기준선. */
 function drawComparison(ctx: Ctx, card: Card, labelColor: string, x: number, y: number, width: number, labelSize: number, nameSize: number) {
   if (!card.player.comparisonPlayer) return;
   ctx.font = ko(700)(labelSize); ctx.fillStyle = labelColor;
-  ctx.fillText('컴패리즌', x, y);
+  ctx.fillText('컴페리즌', x, y);
   const [size, name] = fitLine(ctx, card.player.comparisonPlayer, ko(700), nameSize, width, 0, 20);
   ctx.font = ko(700)(size); ctx.fillStyle = '#fff';
   ctx.fillText(name, x, y + nameSize * 1.22);
@@ -241,7 +241,7 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
     ctx.fillStyle = rgba(f.primary, 0.7); ctx.fillRect(x, y + 44, gw, 2);
     m.details.forEach((d, k) => {
       const yy = y + 80 + k * 52, v = card.detail[d.key] ?? 90;
-      ctx.font = en(500)(23); ctx.fillStyle = 'rgba(255,255,255,.82)'; spaced(ctx, d.label, x, yy, 1);
+      ctx.font = en(500)(26); ctx.fillStyle = 'rgba(255,255,255,.82)'; spaced(ctx, d.label, x, yy, 1);
       ctx.font = en(700)(28); ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.fillText(String(v), x + gw, yy + 1); ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(x, yy + 10, gw, 5);
       ctx.fillStyle = linear(ctx, x, 0, x + gw, 0, [f.primary, f.secondary]); ctx.fillRect(x, yy + 10, gw * Math.max(0.1, Math.min(1, (v - 60) / 39)), 5);
