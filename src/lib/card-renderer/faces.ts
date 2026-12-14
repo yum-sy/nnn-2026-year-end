@@ -60,7 +60,8 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBit
   lx.fillStyle = radial(lx, W - 150, 180, 340, [[0, 'rgba(0,0,0,.5)'], [1, 'rgba(0,0,0,0)']]); lx.fillRect(0, 0, W, PHOTO_H);
   drawCondition(lx, c, seed);
   drawEffect(lx, p.effect, seed);
-  if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) cover(lx, img, 0, 0, W, PHOTO_H);
+  const cutout = typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap ? img : null;
+  if (cutout && card.imageMode !== 'AI') cover(lx, cutout, 0, 0, W, PHOTO_H);
   lx.globalCompositeOperation = 'destination-in';
   lx.fillStyle = linear(lx, 0, 1040, 0, PHOTO_H, ['rgba(0,0,0,1)', 'rgba(0,0,0,.84)', 'rgba(0,0,0,.36)', 'rgba(0,0,0,0)']);
   lx.fillRect(0, 0, W, PHOTO_H);
@@ -69,6 +70,8 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBit
   ctx.drawImage(layer, 0, 0, W, PHOTO_H);
   ctx.fillStyle = linear(ctx, 0, 1000, 0, 1300, [rgba(f.primary, 0), rgba(f.primary, 0.16), rgba(f.primary, 0)]);
   ctx.fillRect(0, 1000, W, 300);
+  // Fade the backdrop, keeping hands and forearms opaque down to the portrait boundary.
+  if (cutout && card.imageMode === 'AI') cover(ctx, cutout, 0, 0, W, PHOTO_H);
   ctx.restore();
   layer.width = layer.height = 0; // 모바일 메모리 즉시 반환
 

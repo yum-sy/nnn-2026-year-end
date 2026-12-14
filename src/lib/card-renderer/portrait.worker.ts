@@ -92,7 +92,8 @@ async function cutout(image: ImageBitmap, root: string) {
   const W = 1200, H = 1250;
   // The LEGENDARY strip starts at y=1168 on the card canvas.
   const portraitBottom = 1160;
-  const k = Math.min(0.9 * W / w, (portraitBottom - 56) / Math.max(1, bottom - top));
+  const headroom = 100;
+  const k = Math.min(0.9 * W / w, (portraitBottom - headroom) / Math.max(1, bottom - top));
   const frame = surface(W, H);
   const dx = Math.min(Math.max(W / 2 - ((left + right) / 2) * k, 0), W - w * k); // 인물 중심을 가운데로, 화보가 사진 영역을 벗어나지 않는 범위에서
   const dy = portraitBottom - bottom * k;
