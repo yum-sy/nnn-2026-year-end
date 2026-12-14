@@ -128,6 +128,7 @@ test('15 photo uploads, async workers, recovery, consent and signed collection v
   }
   assert.equal((await verify('미등록 가상 선수')).status,404)
   const players=await Promise.all(profiles.map(async p=>schemas.verified.parse((await verify(p.name)).data)))
+  assert.deepEqual(players[0].allowedImageModes,['AI','ORIGINAL'])
   const keys=players.map(()=>crypto.randomUUID())
   const jobs=await Promise.all(players.map(async(p,i)=>{
    const r=await submit(p.sessionToken,keys[i]);assert.equal(r.status,202,JSON.stringify(r.data));return schemas.job.parse(r.data)
@@ -159,6 +160,18 @@ test('15 photo uploads, async workers, recovery, consent and signed collection v
   await worker()
   assert.equal((await api('generation/status?jobId='+failed,{},t)).data.status,'FAILED')
   assert.equal((await api('player/card',{},t)).data.currentCard.id,old)
+  await pool.query('update event_settings set enabled=false')
+  assert.deepEqual((await verify(first.displayName)).data.allowedImageModes,[])
+  assert.equal((await submit(t,keys[0])).data.jobId,old)
+  assert.equal((await submit(t,crypto.randomUUID(),'ORIGINAL')).data.errorCode,'SERVICE_PAUSED')
+  await pool.query('update event_settings set enabled=true,call_limit=calls')
+  assert.deepEqual((await api('player/card',{},t)).data.allowedImageModes,['ORIGINAL'])
+  const originalPaths=[...objects.keys()].filter(path=>path.startsWith('originals/'))
+  const denied=await submit(t,crypto.randomUUID())
+  assert.equal(denied.status,429);assert.equal(denied.data.retryable,false)
+  assert.deepEqual(denied.data.allowedImageModes,['ORIGINAL'])
+  assert.deepEqual([...objects.keys()].filter(path=>path.startsWith('originals/')),originalPaths)
+  assert.equal((await submit(t,keys[0])).data.jobId,old)
   const replacement=(await submit(t,crypto.randomUUID(),'ORIGINAL')).data.jobId
   await worker();await worker()
   const state=schemas.playerState.parse((await api('player/card',{},t)).data)
