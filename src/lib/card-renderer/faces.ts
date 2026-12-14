@@ -72,14 +72,12 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, lo
   if (num) {
     ctx.font = `italic 800 116px ${FONT_EN}`; ctx.textAlign = 'right';
     numW = ctx.measureText(num).width + 30;
-    shadow(ctx); ctx.fillStyle = metalV(ctx, c, 1250, 1340); ctx.fillText(num, R + 4, 1340); noShadow(ctx);
+    shadow(ctx); ctx.fillStyle = metalV(ctx, c, 1276, 1366); ctx.fillText(num, R + 4, 1366); noShadow(ctx);
     ctx.textAlign = 'left';
   }
   const ns = fitFont(ctx, p.nameKo, ko(900), 102, R - L - numW, 0, 40);
   ctx.font = ko(900)(ns);
-  shadow(ctx); ctx.fillStyle = linear(ctx, 0, 1250, 0, 1340, ['#ffffff', '#ffffff', c.soft]); ctx.fillText(p.nameKo, L - 4, 1334); noShadow(ctx);
-  const [ks, nick] = fitLine(ctx, (p.nickname === p.nameKo ? '' : p.nickname.toUpperCase()), en(600), 40, R - L - 10, 7, 24);
-  ctx.font = en(600)(ks); ctx.fillStyle = f.secondary; spaced(ctx, nick, L, 1390, 7 * (ks / 40));
+  shadow(ctx); ctx.fillStyle = linear(ctx, 0, 1276, 0, 1366, ['#ffffff', '#ffffff', c.soft]); ctx.fillText(p.nameKo, L - 4, 1360); noShadow(ctx); // 별명은 카드에 표시하지 않는다(팀장 결정)
 
   // 대표 능력치 6개
   ctx.fillStyle = metalH(ctx, c, L, R); ctx.fillRect(L, 1416, R - L, 2); ctx.fillRect(L, 1562, R - L, 2);
@@ -144,13 +142,11 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   pill(ctx, c, CONDITION_LABEL[card.condition], R, 250, 38, 'right');
   const hx = L + 176, hw = R - 190 - hx;
   const ns = fitFont(ctx, p.nameKo, ko(900), 70, hw, 0, 34);
-  ctx.font = ko(900)(ns); ctx.fillStyle = '#fff'; ctx.fillText(p.nameKo, hx, 186);
+  ctx.font = ko(900)(ns); ctx.fillStyle = '#fff'; ctx.fillText(p.nameKo, hx, 200);
   const subW = R - sideW - hx;
-  const [ks, nick] = fitLine(ctx, (p.nickname === p.nameKo ? '' : p.nickname.toUpperCase()), en(600), 34, subW, 5, 22);
-  ctx.font = en(600)(ks); ctx.fillStyle = f.secondary; spaced(ctx, nick, hx, 232, 5 * (ks / 34));
   const meta = [p.positions.join(' / '), p.nameEn, p.jerseyNumber ? `#${p.jerseyNumber}` : null].filter(Boolean).join('  •  ');
   const [ms, metaText] = fitLine(ctx, meta, en(600), 28, subW, 2, 20);
-  ctx.font = en(600)(ms); ctx.fillStyle = 'rgba(255,255,255,.78)'; spaced(ctx, metaText, hx, 274, 2 * (ms / 28));
+  ctx.font = en(600)(ms); ctx.fillStyle = 'rgba(255,255,255,.78)'; spaced(ctx, metaText, hx, 256, 2 * (ms / 28));
   rule(306);
 
   // 선수 소개
