@@ -180,7 +180,7 @@ function lastSync(){
 const SIMPLE=['선수 입력','능력치 계산','최종 데이터'];
 const GRADES=['B-','B','B+','A-','A','A+','S-','S','S+'];
 const POINTS=[70,74,78,82,86,90,93,96,98];
-const AREAS=['슈팅','마무리','플레이메이킹','수비','리바운드','피지컬'];
+const AREAS=['슈팅','골밑 득점','플레이메이킹','수비','리바운드','피지컬'];
 function setupSimpleRoster(){
  const book=SpreadsheetApp.getActive();
  if(SIMPLE.some(n=>book.getSheetByName(n)))throw Error('간편 시트가 이미 있습니다. 기존 입력을 보존합니다.');
@@ -217,7 +217,7 @@ function setupSimpleRoster(){
  calc.getRange('A2:S16').setFormulas(builds);final.getRange('A2:M16').setFormulas(outputs);
  for(const s of [calc,final])s.protect().setDescription('자동 계산').setWarningOnly(true);
  for(const n of [...TABS,'동기화 기록'])book.getSheetByName(n)?.hideSheet();
- book.setActiveSheet(input);splitRosterPositions();
+ book.setActiveSheet(input);splitRosterPositions();updateStatHeaderNotes();
 }
 function splitRosterPositions(){
  const book=SpreadsheetApp.getActive(),input=book.getSheetByName(SIMPLE[0]),final=book.getSheetByName(SIMPLE[2]);
@@ -251,4 +251,26 @@ function simpleRoster(book){
   tables[4].push([n,name,bio,'VISION','Natural stance','Focused','Eye level','Arena lighting','Natural texture','AUTO']);
  });
  return assemble(tables,false);
+}
+
+function updateStatHeaderNotes(){
+ const book=SpreadsheetApp.getActive();
+ const input=book.getSheetByName(SIMPLE[0]), final=book.getSheetByName(SIMPLE[2]);
+ const notes=[
+  '3점슛·중거리슛·자유투를 얼마나 꾸준히 넣는지 보세요.',
+  '돌파로 골밑 기회를 만들고 레이업이나 몸싸움 뒤 골밑슛을 얼마나 잘 넣는지 보세요.',
+  '드리블로 공을 지키고 빈 동료를 찾아 정확히 패스하는지 보세요.',
+  '상대 돌파를 막고 스틸이나 블록으로 공격을 끊는지 보세요.',
+  '박스아웃으로 자리를 잡고 공격·수비 리바운드를 따내는지 보세요.',
+  '달리는 속도, 끝까지 뛰는 체력, 몸싸움에서 버티는 힘을 보세요.'
+ ];
+ for(const sheet of [input,final]){
+  const headers=sheet.getRange('H1:M1').getValues()[0];
+  if(!headers.every((h,i)=>h===AREAS[i]||(i===1&&h==='마무리')))throw Error(sheet.getName()+' 능력치 열 확인');
+ }
+ for(const sheet of [input,final])sheet.getRange('I1').setValue(AREAS[1]);
+ const range=input.getRange('H1:M1');
+ range.setNotes([notes]);
+ SpreadsheetApp.flush();
+ if(!range.getNotes()[0].every((v,i)=>v===notes[i])||[input,final].some(s=>s.getRange('I1').getValue()!==AREAS[1]))throw Error('능력치 제목 또는 메모 확인 실패');
 }
