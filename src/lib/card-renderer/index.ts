@@ -70,7 +70,12 @@ export async function renderCard(card: Card, side: Side, scale = 1): Promise<HTM
   ctx.clip();
   // 화보를 못 불러왔으면(서명 URL 만료 등) 표시해 두고 호출 측이 재조회하게 한다
   canvas.dataset.portrait = side === 'front' && !img ? 'missing' : 'ok';
-  if (side === 'front') drawFront(ctx, card, img, logo, scale);
+  if (side === 'front') {
+    const subject = img && card.imageMode === 'ORIGINAL'
+      ? await (await import('./portrait')).uniformPortrait(card.id, img, card.player.jerseyNumber ?? '')
+      : null;
+    drawFront(ctx, card, subject ?? img, logo, scale);
+  }
   else drawBack(ctx, card, logo);
   return canvas;
 }

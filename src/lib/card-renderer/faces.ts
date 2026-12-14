@@ -41,22 +41,24 @@ function pill(ctx: Ctx, c: ConditionSpec, label: string, x: number, y: number, h
   return w;
 }
 
-export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, logo: HTMLImageElement | null, scale: number) {
+export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBitmap | null, logo: HTMLImageElement | null, scale: number) {
   const f = FRAMES[card.frame] ?? FRAMES.PG_SAPPHIRE, c = CONDITIONS[card.condition] ?? CONDITIONS.PRIME, p = card.player;
   const seed = hash(card.serial + card.id);
   drawFrameBase(ctx, f, c);
+  drawStaticFoil(ctx, c);
 
   // ── 선수 이미지 레이어 (컨디션·특수효과 포함, 아래로 페이드)
   const layer = document.createElement('canvas');
   layer.width = Math.round(W * scale); layer.height = Math.round(PHOTO_H * scale);
   const lx = layer.getContext('2d')!;
   lx.scale(scale, scale);
-  if (img) cover(lx, img, 0, 0, W, PHOTO_H);
+  if (img && !(typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap)) cover(lx, img, 0, 0, W, PHOTO_H);
   else { lx.fillStyle = radial(lx, W / 2, 500, 900, [[0, f.dark], [1, f.deep]]); lx.fillRect(0, 0, W, PHOTO_H); }
   lx.fillStyle = radial(lx, 130, 240, 460, [[0, 'rgba(0,0,0,.62)'], [1, 'rgba(0,0,0,0)']]); lx.fillRect(0, 0, W, PHOTO_H);
   lx.fillStyle = radial(lx, W - 150, 180, 340, [[0, 'rgba(0,0,0,.5)'], [1, 'rgba(0,0,0,0)']]); lx.fillRect(0, 0, W, PHOTO_H);
   drawCondition(lx, c, seed);
   drawEffect(lx, p.effect, seed);
+  if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) cover(lx, img, 0, 0, W, PHOTO_H);
   lx.globalCompositeOperation = 'destination-in';
   lx.fillStyle = linear(lx, 0, 860, 0, PHOTO_H, ['rgba(0,0,0,1)', 'rgba(0,0,0,.75)', 'rgba(0,0,0,.25)', 'rgba(0,0,0,0)']);
   lx.fillRect(0, 0, W, PHOTO_H);
@@ -134,7 +136,6 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | null, lo
   pill(ctx, c, CONDITION_LABEL[card.condition], 94, 412, 54);
   if (logo) { shadow(ctx, 14, 'rgba(0,0,0,.9)', 2); ctx.drawImage(logo, W - 96 - 188, 116, 188, 188 * (logo.naturalHeight / logo.naturalWidth)); noShadow(ctx); }
 
-  drawStaticFoil(ctx, c);
 }
 
 export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
@@ -174,7 +175,7 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   const pt = (i: number, k: number) => { const a = -Math.PI / 2 + (i * Math.PI) / 3; return [rx + Math.cos(a) * rad * k, ry + Math.sin(a) * rad * k]; };
   for (const k of [1, 0.75, 0.5, 0.25]) { poly(ctx, MAIN_STATS.map((_, i) => pt(i, k))); ctx.strokeStyle = `rgba(255,255,255,${k === 1 ? 0.4 : 0.14})`; ctx.lineWidth = k === 1 ? 2 : 1.5; ctx.stroke(); }
   MAIN_STATS.forEach((_, i) => { poly(ctx, [[rx, ry], pt(i, 1)], false); ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.stroke(); });
-  const vals = MAIN_STATS.map((m) => Math.max(0.2, Math.min(1, ((card.stats[m.key] ?? 90) - 75) / 24)));
+  const vals = MAIN_STATS.map((m) => Math.max(0.2, Math.min(1, (card.stats[m.key] ?? 90) / 99)));
   poly(ctx, vals.map((v, i) => pt(i, v)));
   ctx.fillStyle = rgba(f.primary, 0.42); ctx.fill();
   ctx.shadowColor = f.primary; ctx.shadowBlur = 18; ctx.strokeStyle = f.secondary; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.stroke(); ctx.shadowBlur = 0;
@@ -197,10 +198,8 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
     drawIcon(ctx, sk.icon, sx + 46, y + 48, 38, c.ink, sk.kind);
     const [s, skName] = fitLine(ctx, sk.name, en(700), 36, w - 110, 1.5, 22);
     ctx.font = en(700)(s); ctx.fillStyle = '#fff'; spaced(ctx, skName, sx + 92, y + 46, 1.5 * (s / 36));
-    const [es, fxText] = fitLine(ctx, sk.effect, en(600), 26, w - 110, 0, 18);
-    ctx.font = en(600)(es); ctx.fillStyle = f.secondary; ctx.fillText(fxText, sx + 92, y + 78);
     ctx.fillStyle = 'rgba(255,255,255,.86)';
-    paragraph(ctx, sk.description, sx + 22, y + 100, w - 44, 70, ko(400), 24, 1.42, 17);
+    paragraph(ctx, sk.description, sx + 22, y + 83, w - 44, 89, ko(400), 24, 1.42, 17);
   });
   if (p.comparisonPlayer) {
     const y = 878, w = R - sx;

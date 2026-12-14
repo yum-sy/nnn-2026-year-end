@@ -4,7 +4,6 @@ import { Spinner } from './components/ui';
 import { api, errorMessage, isCode } from './features/api/client';
 import { clearJobId, clearSession, isRevealed, markRevealed, storedJobId, storedSession, storeJobId, storeSession } from './features/session';
 import { autoOpenOnce, shouldShowGate } from './lib/browser';
-import { ensureFonts } from './lib/card-renderer';
 import CardPage from './pages/CardPage';
 import Collection from './pages/Collection';
 import KakaoGate from './pages/KakaoGate';
@@ -65,7 +64,6 @@ export default function App() {
   }, [fetchSession, route]);
 
   useEffect(() => {
-    void ensureFonts(); // 카드에 쓰는 폰트를 미리 로드
     if (shouldShowGate()) { autoOpenOnce(); setScreen('gate'); } // 이름·사진 입력 전에 브라우저 전환을 먼저 처리
     else void resume();
   }, [resume]);

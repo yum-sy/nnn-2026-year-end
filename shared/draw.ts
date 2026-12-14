@@ -9,7 +9,9 @@ export function draw(p:PlayerProfile,id:string,imageMode:'AI'|'ORIGINAL',random=
   for(const key of groups[group]) {
    if(p.scoreScale==="EVENT_80"){
     const floor=[98,95,92,89,86,83,80].find(n=>values[key]>=n)??80
-    values[key]=Math.min(99,floor+{VETERAN:0,ALL_STAR:1,PRIME:2}[condition])
+    const roll=Math.floor(3*random()), second=Math.floor(3*random())
+    const offset=condition==='PRIME'?Math.max(roll,second):condition==='VETERAN'?Math.min(roll,second):roll
+    values[key]=Math.min(99,floor+offset)
    }else values[key]=Math.max(1,Math.min(99,values[key]+low+Math.floor(3*random())))
   }
   summaryStats[summaryKeys[group]]=Math.round(Object.values(values).reduce((sum,n)=>sum+n,0)/3)

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { Card } from '../model';
 import { useReducedMotion } from '../lib/hooks';
 import { useTiltEnabled, watchTilt } from '../lib/tilt';
@@ -19,7 +19,10 @@ interface Props {
  * 기울기 + 홀로그램 반사 + 3D 플립. CSS 변수만 갱신해 리렌더 없음.
  * 입력: 포인터(마우스·터치) 위치, 그리고 켜져 있으면 기기 기울기 센서. 터치 중에는 터치가 우선한다.
  */
-export function HoloCard({ card, flipped, onFlip, width, scale = 1, interactive = true, onReady, onImageError }: Props) {
+export function HoloCard({ card, flipped, onFlip, width, scale, interactive = true, onReady, onImageError }: Props) {
+  const previewScale = scale ?? Math.min(1, Math.max(0.3, width * Math.min(window.devicePixelRatio || 1, 2) / 1200));
+  const [backSeen, setBackSeen] = useState(flipped);
+  useEffect(() => { if (flipped) setBackSeen(true); }, [flipped]);
   const el = useRef<HTMLDivElement>(null);
   const down = useRef<{ x: number; y: number; t: number } | null>(null);
 
@@ -85,11 +88,11 @@ export function HoloCard({ card, flipped, onFlip, width, scale = 1, interactive 
       <div className="holo-tilt">
         <div className="holo-flip">
           <div className="holo-face holo-front">
-            <CardCanvas card={card} side="front" scale={scale} onReady={onReady} onImageError={onImageError} />
+            <CardCanvas card={card} side="front" scale={previewScale} onReady={onReady} onImageError={onImageError} />
             <div className="holo-shine" /><div className="holo-glare" />
           </div>
           <div className="holo-face holo-back">
-            <CardCanvas card={card} side="back" scale={scale} />
+            {(flipped || backSeen) && <CardCanvas card={card} side="back" scale={previewScale} />}
             <div className="holo-glare" />
           </div>
         </div>

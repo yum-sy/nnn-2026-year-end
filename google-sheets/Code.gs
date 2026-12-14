@@ -270,7 +270,7 @@ function simpleRoster(book){
    bio=copy('카드용 선수 설명')||bio;
    noteById.set(Number(n),copy('한 줄 코멘트'));
   }
-  tables[3].push([n,name,noteById.has(Number(n))?title:'농구 시그니처','basketball','농구','',basket]);
+  tables[3].push([n,name,noteById.has(Number(n))?title:'농구 시그니처','basketball','농구','',(noteById.has(Number(n))&&copy('시그니처 한글 해설'))||basket]);
   tables[4].push([n,name,bio,'VISION','Natural stance','Focused','Eye level','Arena lighting','Natural texture','AUTO']);
  });
  const result=assemble(tables,false,comparisons);
