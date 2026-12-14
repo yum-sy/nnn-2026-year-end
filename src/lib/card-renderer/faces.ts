@@ -140,10 +140,9 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBit
     rr(ctx, x, y, w, h, 12);
     ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill();
     ctx.strokeStyle = rgba(f.primary, 0.65); ctx.lineWidth = 2; ctx.stroke();
-    ctx.font = en(700)(24); ctx.fillStyle = f.secondary;
-    ctx.fillText('COMPARISON', x + 20, y + 46);
-    const inset = 42 + ctx.measureText('COMPARISON').width;
-    drawComparisonNames(ctx, p.comparisonPlayer, x + inset, y + 35, w - inset - 20, 30);
+    const [size, label] = fitLine(ctx, `컴페리즌: ${p.comparisonPlayer}`, ko(700), 32, w - 40, 0, 20);
+    ctx.font = ko(700)(size); ctx.fillStyle = '#fff';
+    ctx.fillText(label, x + 20, y + h / 2 + size * 0.34);
   }
 
   // 시즌·한정판·고유번호
@@ -227,18 +226,21 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   let skillH = 0;
   p.skills.filter(skill => skill.kind === 'BASKETBALL').slice(0, 1).forEach((sk, i) => {
     const y = 678 + i * 196, w = R - sx;
-    // 설명 길이에 맞춘 칸 높이: 먼저 보이지 않게 그려 높이만 잰다
+    const textX = sx + 88, textW = w - 110;
+    const descriptionY = y + 70;
     ctx.save(); ctx.globalAlpha = 0;
-    const descH = paragraph(ctx, sk.description, sx + 22, y + 83, w - 44, 89, ko(400), 28, 1.42, 17);
+    const descH = paragraph(ctx, sk.description, textX, descriptionY, textW, 92, ko(500), 30, 1.35, 20);
     ctx.restore();
-    skillH = Math.max(132, Math.min(196, 83 + descH + 22));
+    skillH = 70 + descH + 18;
     rr(ctx, sx, y, w, skillH, 14); ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.fill(); ctx.strokeStyle = rgba(f.primary, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.beginPath(); ctx.arc(sx + 46, y + 48, 30, 0, Math.PI * 2); ctx.fillStyle = linear(ctx, sx + 16, y + 18, sx + 76, y + 78, [c.metal[2], c.metal[1], c.metal[0]]); ctx.fill();
-    drawIcon(ctx, sk.icon, sx + 46, y + 48, 38, c.ink, sk.kind);
-    const [s, skName] = fitLine(ctx, sk.name, en(700), 36, w - 110, 1.5, 22);
-    ctx.font = en(700)(s); ctx.fillStyle = '#fff'; spaced(ctx, skName, sx + 92, y + 46, 1.5 * (s / 36));
-    ctx.fillStyle = 'rgba(255,255,255,.86)';
-    paragraph(ctx, sk.description, sx + 22, y + 83, w - 44, 89, ko(400), 28, 1.42, 17);
+    const iconX = sx + 44, iconY = y + skillH / 2;
+    ctx.beginPath(); ctx.arc(iconX, iconY, 26, 0, Math.PI * 2);
+    ctx.fillStyle = linear(ctx, iconX - 26, iconY - 26, iconX + 26, iconY + 26, [c.metal[2], c.metal[1], c.metal[0]]); ctx.fill();
+    drawIcon(ctx, sk.icon, iconX, iconY, 34, c.ink, sk.kind);
+    const [size, name] = fitLine(ctx, sk.name, en(700), 38, textW, 0, 23);
+    ctx.font = en(700)(size); ctx.fillStyle = '#fff'; ctx.fillText(name, textX, y + 50);
+    ctx.fillStyle = 'rgba(255,255,255,.88)';
+    paragraph(ctx, sk.description, textX, descriptionY, textW, 92, ko(500), 30, 1.35, 20);
   });
   if (p.comparisonPlayer) {
     const headingY = 678 + skillH + 42;
