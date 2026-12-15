@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Card } from '../model';
 import { CONDITION_LABEL } from '../model';
 import { HoloCard } from '../components/HoloCard';
+import athleteBody from '../assets/athlete-body.webp';
 import { Pack } from '../components/ui';
 import { Particles } from '../lib/animations/Particles';
 import { useCardFit, useReducedMotion } from '../lib/hooks';
@@ -62,7 +63,12 @@ export default function Reveal({ card, onDone, onImageError }: { card: Card; onD
           transition={{ type: 'spring', damping: 18, stiffness: 140 }}
         >
           {size.w > 0 && <HoloCard card={card} flipped={false} width={size.w} interactive={false} onReady={() => setReady(true)} onImageError={onImageError} />}
-          <div className="silhouette" style={{ opacity: step >= 7 ? 0 : 1 }} />
+          <div className="silhouette" aria-hidden="true" style={{ opacity: step >= 7 ? 0 : 1 }}>
+            <div className="silhouette-player">
+              <img src={athleteBody} alt="" draggable={false} />
+              <span className="silhouette-head" />
+            </div>
+          </div>
         </motion.div>
 
         <AnimatePresence>
