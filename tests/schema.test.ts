@@ -21,3 +21,18 @@ test('condition frequencies and monotonic stats with 2-position frames',()=>{
  assert.ok(totals.PRIME/tally.PRIME>totals.ALL_STAR/tally.ALL_STAR && totals.ALL_STAR/tally.ALL_STAR>totals.VETERAN/tally.VETERAN)
  assert.equal(frames.size,4)
 })
+test('79 is fixed on the detail line while the prior baseline still drives the grade',()=>{
+ const player={...structuredClone(data[0]),scoreScale:'EVENT_80'}
+ player.baseStats.defense.steal=97
+ const edited=structuredClone(player)
+ edited.baseStats.defense.steal=79
+ edited.gradeBases79={steal:97}
+ for(const roll of [.1,.7,.95]){
+  const before=draw(player,player.id,'AI',()=>roll), after=draw(edited,player.id,'AI',()=>roll)
+  assert.equal(after.detailedStats.defense.steal,79)
+  assert.deepEqual(after.summaryStats,before.summaryStats)
+  assert.equal(after.condition,before.condition)
+  assert.equal(after.overall,before.overall)
+  assert.ok(!('gradeBases79' in after))
+ }
+})
