@@ -10,7 +10,7 @@ import '@fontsource/noto-sans-kr/900.css';
 import './styles/global.css';
 import { createRoot } from 'react-dom/client';
 import App from './App';
-import { closesAt, eventPhase, opensAt } from '../shared/eventSchedule';
+import { closesAt, eventPhase, opensAt, resetAt } from '../shared/eventSchedule';
 import { RotateGate } from './components/RotateGate';
 import { installGuards } from './lib/guard';
 import { installViewport } from './lib/viewport';
@@ -28,8 +28,12 @@ function refreshEvent() {
     root.render(<main className="screen landing"><h1>행사가 종료되었습니다.</h1><p>함께해 주셔서 감사합니다.</p></main>);
     return;
   }
-  root.render(<><App /><RotateGate /></>);
-  const next = phase === 'rehearsal' ? opensAt : closesAt;
+  if (phase === 'preparing') {
+    root.render(<main className="screen landing"><h1>공식 오픈 준비 중입니다.</h1><p>오늘 오후 6시에 만나요.</p></main>);
+  } else {
+    root.render(<><App /><RotateGate /></>);
+  }
+  const next = phase === 'rehearsal' ? resetAt : phase === 'preparing' ? opensAt : closesAt;
   timer = setTimeout(refreshEvent, Math.min(next - now, 2147483647));
 }
 window.addEventListener('pageshow', refreshEvent);
