@@ -49,6 +49,7 @@ export interface Card {
   player: CardPlayer;
   frame: FrameId;              // 서버가 선택. 프런트에서 재추첨하지 않는다.
   condition: Condition;
+  frontGrades?: GeneratedCard['frontGrades'];
   stats: Record<MainStatKey, number>;
   detail: Record<DetailStatKey, number>;
   imageUrl: string;            // 서명 URL(5분 유효). 캐시는 card.id 기준.

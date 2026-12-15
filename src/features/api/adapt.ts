@@ -37,6 +37,7 @@ export function toCard(c: GeneratedCard): Card {
     },
     frame: c.frameId,
     condition: c.condition,
+    frontGrades: c.frontGrades,
     stats: c.summaryStats,
     detail,
     imageUrl: c.portraitUrl,

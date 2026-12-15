@@ -249,6 +249,7 @@ function simpleRoster(book){
  const count=Math.max(1,sheet.getLastRow()-1);
  const rows=sheet.getRange(2,1,count,headers.length).getValues();
  const input=rows.map(row=>indices.map(i=>row[i]));
+ const frontGrades=new Map();
  const statSheet=book.getSheetByName(SIMPLE[1]);
  const firstStat=statSheet.getRange('B1').getValue()==='선수 이름'?3:2;
  const calc=statSheet.getRange(2,firstStat,count,18).getValues();
@@ -261,6 +262,7 @@ function simpleRoster(book){
   const n=teamId;
   if(n===''||n==null)return;
   const approved=rest[6]===true;
+  frontGrades.set(Number(n),Object.fromEntries(['SHO','FIN','PLY','DEF','REB','PHY'].map((key,i)=>[key,String(rest[i]).trim()])));
   tables[0].push([n,name,'',String(shirt),pos,secondary,name,true,approved?'APPROVED':'DRAFT']);
   tables[1].push([n]);tables[2].push([n,name,...calc[i]]);
   comparisons.set(n,comparison);
@@ -277,7 +279,7 @@ function simpleRoster(book){
  });
  const result=assemble(tables,false,comparisons);
  result.players.forEach(p=>{
-  if(fh.includes('영문 시그니처'))p.scoreScale='EVENT_80';
+  if(fh.includes('영문 시그니처')){p.scoreScale='EVENT_80';p.frontGrades=frontGrades.get(p.playerNumber);}
   if(noteById.has(p.playerNumber)){
    const note=noteById.get(p.playerNumber);
    if(note)p.scoutingNote=note;

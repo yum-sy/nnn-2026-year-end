@@ -36,3 +36,15 @@ test('79 is fixed on the detail line while the prior baseline still drives the g
   assert.ok(!('gradeBases79' in after))
  }
 })
+test('sheet grades and exact detail values survive every card condition',()=>{
+ const frontGrades={SHO:'S',FIN:'A+',PLY:'A',DEF:'A-',REB:'S-',PHY:'B+'}
+ const player={...structuredClone(data[0]),scoreScale:'EVENT_80',frontGrades}
+ player.baseStats.physical={speed:79,stamina:79,strength:98}
+ for(const roll of [.1,.7,.95]){
+  const card=draw(player,player.id,'AI',()=>roll)
+  assert.deepEqual(card.frontGrades,frontGrades)
+  assert.deepEqual(card.detailedStats,player.baseStats)
+  assert.equal(card.summaryStats.PHY,85)
+  assert.equal(card.overall,{PRIME:97,ALL_STAR:94,VETERAN:91}[card.condition]+Math.floor(roll*3))
+ }
+})

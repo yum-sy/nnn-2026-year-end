@@ -8,7 +8,9 @@ export function draw(p:PlayerProfile & {gradeBases79?:Record<string,number>},id:
   const values:Record<string,number>=detailedStats[group]
   let total=0
   for(const key of groups[group]) {
-   if(p.scoreScale==="EVENT_80"){
+   if(p.frontGrades){
+    total+=values[key]
+   }else if(p.scoreScale==="EVENT_80"){
     const detailOnly=values[key]===79
     const baseline=detailOnly?(p.gradeBases79?.[key]??80):values[key]
     const floor=[98,95,92,89,86,83,80].find(n=>baseline>=n)??80

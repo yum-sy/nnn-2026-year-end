@@ -114,7 +114,7 @@ export function drawFront(ctx: Ctx, card: Card, img: HTMLImageElement | ImageBit
     const x = L + cw * (i + 0.5);
     if (i) { ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(L + cw * i, 1434, 1.5, 112); }
     ctx.textAlign = 'center';
-    ctx.font = en(800)(88); ctx.fillStyle = '#fff'; shadow(ctx, 8); ctx.fillText((['B+', 'A', 'A+', 'S', 'S+'][[83,89,92,98].filter(cut => card.stats[m.key] >= cut).length]), x, 1504); noShadow(ctx);
+    ctx.font = en(800)(88); ctx.fillStyle = '#fff'; shadow(ctx, 8); ctx.fillText(card.frontGrades?.[m.key] ?? (['B+', 'A', 'A+', 'S', 'S+'][[83,89,92,98].filter(cut => card.stats[m.key] >= cut).length]), x, 1504); noShadow(ctx);
     ctx.font = en(600)(30); ctx.fillStyle = c.soft; spaced(ctx, m.key, x + 2, 1543, 5, 'center');
     ctx.textAlign = 'left';
   });
