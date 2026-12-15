@@ -120,7 +120,7 @@ test('15 photo uploads, async workers, recovery, consent and signed collection v
   await ready(ports.rest,rest)
   for(const role of ['api','worker'] as const){
    const edge=child('node_modules/.bin/deno',['run','--cached-only','--allow-env','--allow-read','--allow-net=127.0.0.1','--config=supabase/functions/deno.json','tests/host/edge.ts',role],{
-    TEST_GATEWAY:host(ports.gateway),TEST_EDGE_PORT:String(ports[role]),SUPABASE_URL:host(ports.gateway),SUPABASE_SERVICE_ROLE_KEY:serviceToken(),SESSION_SECRET:tokenKey,WORKER_SECRET:'local-worker',OPENAI_IMAGE_MODEL:'mock',OPENAI_API_KEY:'offline',ALLOWED_ORIGINS:'https://example.test'
+    NNN_EVENT_CLOSES_AT:"2099-01-01T00:00:00Z",TEST_GATEWAY:host(ports.gateway),TEST_EDGE_PORT:String(ports[role]),SUPABASE_URL:host(ports.gateway),SUPABASE_SERVICE_ROLE_KEY:serviceToken(),SESSION_SECRET:tokenKey,WORKER_SECRET:'local-worker',OPENAI_IMAGE_MODEL:'mock',OPENAI_API_KEY:'offline',ALLOWED_ORIGINS:'https://example.test'
    });await ready(ports[role],edge)
   }
   assert.equal((await verify('미등록 가상 선수')).status,404)

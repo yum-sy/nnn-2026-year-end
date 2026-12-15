@@ -1,3 +1,4 @@
+import {eventClosed} from '../_shared/event.ts'
 import {z} from 'zod'
 import {db,env,value,publicCard} from '../_shared/db.ts'
 import {issue,subject} from '../_shared/session.ts'
@@ -5,7 +6,7 @@ import {sanitize} from './photo.ts'
 import {createFields,verifyRequest,visibilityRequest} from '../../../shared/schemas.ts'
 import {MAX_GENERATIONS,normalizeName} from '../../../shared/constants.ts'
 import {draw} from '../../../shared/draw.ts'
-const codes:Record<string,number>={INVALID_REQUEST:400,PLAYER_NOT_FOUND:404,PLAYER_DISABLED:403,INVALID_IMAGE:400,IMAGE_TOO_LARGE:413,CONSENT_REQUIRED:400,SESSION_EXPIRED:401,GENERATION_LIMIT_REACHED:409,GENERATION_IN_PROGRESS:409,REPLACEMENT_CONFIRMATION_REQUIRED:409,RATE_LIMITED:429,SERVICE_PAUSED:503,IMAGE_GENERATION_FAILED:502,STORAGE_FAILED:503,INTERNAL_ERROR:500,NOT_FOUND:404}
+const codes:Record<string,number>={EVENT_CLOSED:410,INVALID_REQUEST:400,PLAYER_NOT_FOUND:404,PLAYER_DISABLED:403,INVALID_IMAGE:400,IMAGE_TOO_LARGE:413,CONSENT_REQUIRED:400,SESSION_EXPIRED:401,GENERATION_LIMIT_REACHED:409,GENERATION_IN_PROGRESS:409,REPLACEMENT_CONFIRMATION_REQUIRED:409,RATE_LIMITED:429,SERVICE_PAUSED:503,IMAGE_GENERATION_FAILED:502,STORAGE_FAILED:503,INTERNAL_ERROR:500,NOT_FOUND:404}
 const problem=(code:string)=>({errorCode:code,message:code,retryable:['RATE_LIMITED','STORAGE_FAILED','INTERNAL_ERROR'].includes(code)})
 const stage:Record<string,string>={QUEUED:'WAITING',PROCESSING:'GENERATING_IMAGE',SUCCEEDED:'FINALIZED',FAILED:'FAILED'}
 const job=(j:{id:string,status:string})=>({jobId:j.id,status:j.status,stage:stage[j.status]})
@@ -40,6 +41,7 @@ Deno.serve(async req=>{
  try{
   if(origin){if(!env('ALLOWED_ORIGINS').split(',').includes(origin))return send(problem('FORBIDDEN'),403);headers.set('Access-Control-Allow-Origin',origin)}
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
+  if(eventClosed())return send(problem('EVENT_CLOSED'),410)
   const url=new URL(req.url),route=req.method+' '+url.pathname.replace(/^.*?\/api(?=\/)/,'')
   if(route==='GET /collection'){
    await limit('collection',300)

@@ -1,3 +1,4 @@
+import {eventClosed} from '../_shared/event.ts'
 import {db,env,value} from '../_shared/db.ts'
 import {editPortrait,cardPortraitDirection} from './portrait.ts'
 async function cleanImages(){
@@ -34,7 +35,7 @@ async function run(){
 }
 Deno.serve(async req=>{
  if(req.method!=='POST'||req.headers.get('authorization')!=='Bearer '+env('WORKER_SECRET'))return new Response(null,{status:403})
- await run()
+ if(!eventClosed())await run()
  // Failed deletions stay queued. A cleanup outage cannot stall a new job before admission.
  await cleanImages()
  return new Response(null,{status:204})

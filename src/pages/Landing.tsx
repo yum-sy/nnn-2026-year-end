@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { eventPhase } from '../../shared/eventSchedule';
 import { Logo, Pack, Spinner } from '../components/ui';
 import { Particles } from '../lib/animations/Particles';
 
@@ -34,7 +35,7 @@ export default function Landing({ onLogin, onCollection }: Props) {
           <span className="t1">NNN 2026</span>
           <span className="t2">YEAR-END COLLECTION</span>
         </h1>
-        <p className="slogan">EVERY PLAYER, A LEGEND.</p>
+        <p className="slogan">{eventPhase(Date.now()) === 'rehearsal' ? '리허설 운영 중 · 오늘 18시 공식 오픈' : 'EVERY PLAYER, A LEGEND.'}</p>
         <form className="stack" onSubmit={submit} noValidate>
           <label className="sr-only" htmlFor="player-name">선수 이름</label>
           <input
