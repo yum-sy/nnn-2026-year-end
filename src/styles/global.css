@@ -251,8 +251,8 @@ input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-ca
   box-shadow: 0 0 55px #ffffff32, inset 0 0 0 1px #ffffff55; }
 .silhouette-player { position: absolute; width: 100%; bottom: 0; }
 .silhouette-player img { display: block; width: 100%; filter: brightness(0); }
-.silhouette-head { position: absolute; left: 57.1%; top: 17%; width: 22%; aspect-ratio: 1;
-  transform: translate(-50%, -100%); border-radius: 50%;
+.silhouette-head { position: absolute; left: 57.1%; top: 19%; width: 25%; aspect-ratio: 4 / 5;
+  transform: translate(-50%, -100%); border-radius: 48% 48% 46% 46% / 40% 40% 60% 60%;
   background: #000; }
 .pack-button { position: absolute; width: min(64vw, 40vh, 420px); border: 0; padding: 0; background: none; }
 .pack-button:disabled { cursor: default; }
