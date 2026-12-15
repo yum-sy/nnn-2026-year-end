@@ -190,7 +190,7 @@ function setupSimpleRoster(){
  if(SIMPLE.some(n=>book.getSheetByName(n)))throw Error('간편 시트가 이미 있습니다. 기존 입력을 보존합니다.');
  const old=TABS.map(n=>book.getSheetByName(n).getDataRange().getValues().slice(1));
  const [input,calc,final]=SIMPLE.map(n=>book.insertSheet(n));
- const heads=[['번호','이름','포지션','농구 시그니처','재미 시그니처','선수 설명',...AREAS,'승인'],['번호',...HEAD[2].slice(2,20)],['번호','이름','포지션','농구 시그니처','재미 시그니처','선수 설명',...AREAS,'상태']];
+ const heads=[['번호','이름','포지션','농구 시그니처','재미 시그니처','선수 설명',...AREAS,'승인'],['번호','선수 이름',...HEAD[2].slice(2,20)],['번호','이름','포지션','농구 시그니처','재미 시그니처','선수 설명',...AREAS,'상태']];
  const rows=Array.from({length:21},(_,i)=>{
   const [b,,a,k,e]=old.map(t=>t.find(r=>Number(r[0])===i+1)||[]);
   return [i+1,b[1]||'',b[4]||'',k[6]||k[2]||'',k[11]||k[7]||'',e[2]||'',...AREAS.map((_,g)=>{
@@ -212,13 +212,13 @@ function setupSimpleRoster(){
  const builds=[],outputs=[];
  for(let r=2;r<=22;r++){
   const ref=c=>"'선수 입력'!"+c+r;
-  builds.push(['='+ref('A'),...Array.from({length:18},(_,k)=>{
+  builds.push(['='+ref('A'),'='+ref('B'),...Array.from({length:18},(_,k)=>{
    const c=ref(String.fromCharCode(71+Math.floor(k/3)));
    return '=IF('+c+'="","",SWITCH('+c+','+lookup+')'+['-1','+0','+1'][k%3]+')';
   })]);
   outputs.push([...Array.from({length:12},(_,k)=>'=IF('+ref(String.fromCharCode(65+k))+'="","",'+ref(String.fromCharCode(65+k))+')'),'=IF(COUNTA(\'선수 입력\'!B'+r+':L'+r+')<11,"입력 중",IF('+ref('M')+',"승인 완료","승인 대기"))']);
  }
- calc.getRange('A2:S22').setFormulas(builds);final.getRange('A2:M22').setFormulas(outputs);
+ calc.setFrozenColumns(2);calc.getRange('A2:T22').setFormulas(builds);final.getRange('A2:M22').setFormulas(outputs);
  for(const s of [calc,final])s.protect().setDescription('자동 계산').setWarningOnly(true);
  for(const n of [...TABS,'동기화 기록'])book.getSheetByName(n)?.hideSheet();
  book.setActiveSheet(input);splitRosterPositions();updateStatHeaderNotes();addJerseyColumn();setupComparisonColumn();
@@ -249,7 +249,9 @@ function simpleRoster(book){
  const count=Math.max(1,sheet.getLastRow()-1);
  const rows=sheet.getRange(2,1,count,headers.length).getValues();
  const input=rows.map(row=>indices.map(i=>row[i]));
- const calc=book.getSheetByName(SIMPLE[1]).getRange(2,1,count,19).getValues();
+ const statSheet=book.getSheetByName(SIMPLE[1]);
+ const firstStat=statSheet.getRange('B1').getValue()==='선수 이름'?3:2;
+ const calc=statSheet.getRange(2,firstStat,count,18).getValues();
  const tables=TABS.map(()=>[]);
  const comparisons=new Map();
  const final=book.getSheetByName(SIMPLE[2]), fh=comparisonHeaders(final);
@@ -260,7 +262,7 @@ function simpleRoster(book){
   if(n===''||n==null)return;
   const approved=rest[6]===true;
   tables[0].push([n,name,'',String(shirt),pos,secondary,name,true,approved?'APPROVED':'DRAFT']);
-  tables[1].push([n]);tables[2].push([n,name,...calc[i].slice(1)]);
+  tables[1].push([n]);tables[2].push([n,name,...calc[i]]);
   comparisons.set(n,comparison);
   const row=editorial.get(Number(teamId))||[];
   const copy=label=>row[fh.indexOf(label)]||'';
