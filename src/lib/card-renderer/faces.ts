@@ -272,7 +272,7 @@ export function drawBack(ctx: Ctx, card: Card, logo: HTMLImageElement | null) {
   // 기념 문구·시즌 정보
   ctx.font = en(700)(34); ctx.fillStyle = metalH(ctx, c, cx - 300, cx + 300); spaced(ctx, 'EVERY PLAYER, A LEGEND.', cx, 1642, 8, 'center');
   ctx.font = ko(500)(23); ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.textAlign = 'center';
-  ctx.fillText('2026년, 같은 코트에서 함께해 주셔서 감사합니다.', cx, 1678); ctx.textAlign = 'left';
+  ctx.fillText('함께한 한 해에 감사드립니다. 내년에도 건강히 같은 코트에서 뵙겠습니다.', cx, 1678, R - L); ctx.textAlign = 'left';
   const foot = `NNN BASKETBALL CLUB  •  2026 YEAR-END EDITION  •  ${card.serial}`;
   const fs = fitFont(ctx, foot, en(600), 20, 860, 3.5, 13);
   ctx.font = en(600)(fs); ctx.fillStyle = rgba(c.metal[2], 0.8); spaced(ctx, foot, cx, 1708, 3.5 * (fs / 20), 'center');
