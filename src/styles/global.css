@@ -250,10 +250,10 @@ input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-ca
   background: radial-gradient(ellipse at 54% 45%, #737373 0%, #393939 40%, #101010 78%);
   box-shadow: 0 0 55px #ffffff32, inset 0 0 0 1px #ffffff55; }
 .silhouette-player { position: absolute; width: 100%; bottom: 0; }
-.silhouette-player img { display: block; width: 100%; filter: grayscale(1) brightness(.39) contrast(1.12); }
-.silhouette-head { position: absolute; left: 57.1%; top: 15%; width: 19.2%; aspect-ratio: 1;
+.silhouette-player img { display: block; width: 100%; filter: brightness(0); }
+.silhouette-head { position: absolute; left: 57.1%; top: 17%; width: 22%; aspect-ratio: 1;
   transform: translate(-50%, -100%); border-radius: 50%;
-  background: radial-gradient(circle at 30% 22%, #303030, #171717 64%, #101010); box-shadow: inset 1px 1px 1px #ffffff40; }
+  background: #000; }
 .pack-button { position: absolute; width: min(64vw, 40vh, 420px); border: 0; padding: 0; background: none; }
 .pack-button:disabled { cursor: default; }
 .flash { position: fixed; inset: 0; z-index: 8; pointer-events: none; background: radial-gradient(circle at 50% 45%, #fff 0%, var(--glow) 35%, transparent 75%); }
