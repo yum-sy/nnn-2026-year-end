@@ -138,6 +138,7 @@ export default function Photo({ session, allowOriginal, onSubmit, onBack }: Prop
           <input type="checkbox" checked={consent} disabled={state !== 'idle'} onChange={e => setConsentedMode(e.target.checked ? mode : null)} />
           <span>{mode === 'ORIGINAL' ? '첨부한 사진을 카드에 사용하는 데 동의합니다.' : '첨부한 사진이 AI 선수 이미지 생성에 사용되는 것에 동의합니다.'}</span>
         </label>
+        {session.generationsUsed === 0 && <p className="fine">첫 카드는 팀 컬렉션에 공개됩니다. 카드 옵션에서 비공개로 바꿀 수 있어요.</p>}
         {error && <p className="field-error" role="alert">{error}</p>}
         <button className="btn btn-primary" onClick={submit} disabled={cameraOpen || !photo || !consent || state !== 'idle' || left <= 0}>
           {state === 'uploading' ? <><Spinner /> 업로드 중…</> : '위 사진으로 생성하기'}

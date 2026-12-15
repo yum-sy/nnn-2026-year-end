@@ -114,6 +114,7 @@ function advance(store: Store, i: number) {
   else if (job.fail && !original) { job.status = 'FAILED'; job.photo = ''; }
   else {
     job.status = 'SUCCEEDED';
+    if (!st.card && st.count === 0) st.visible = true;
     st.card = finalize(ROSTER[i], job.draft, st.count + 1, job.photo);
     st.count += 1;
     job.photo = '';

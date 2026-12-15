@@ -111,6 +111,7 @@ test('15 photo uploads, async workers, recovery, consent and signed collection v
   await pool.query(readFileSync('supabase/migrations/202612140001_core.sql','utf8'))
   await pool.query(readFileSync('supabase/migrations/202612150002_event_ai.sql','utf8'))
   await pool.query(readFileSync('supabase/migrations/202612150003_generation_limits.sql','utf8'))
+  await pool.query(readFileSync('supabase/migrations/202612150004_collection_default.sql','utf8'))
   for(const p of profiles)await pool.query('insert into players(id,number,name_key,profile) values($1,$2,$3,$4)',[p.id,p.playerNumber,p.normalizedName,p])
   await pool.query('update event_settings set enabled=true')
   await new Promise<void>(resolve=>gateway.listen(ports.gateway,'127.0.0.1',resolve))
@@ -147,12 +148,14 @@ test('15 photo uploads, async workers, recovery, consent and signed collection v
    assert.equal(s.status,'SUCCEEDED');assert.equal(s.card?.id,jobs[i].jobId);assert.equal(s.generationCount,1)
   }
   assert.equal((await submit(t,crypto.randomUUID(),'AI',false)).data.errorCode,'REPLACEMENT_CONFIRMATION_REQUIRED')
-  const vis=await api('player/visibility',{method:'POST',body:JSON.stringify({visible:true})},t);assert.equal(vis.data.collectionVisibility,true)
   const published=schemas.collection.parse((await api('collection')).data)
-  assert.equal(published.revealedCount,1)
+  assert.equal(published.revealedCount,15)
   const portrait=published.slots[0].card!.portraitUrl
   const downloaded=await fetch(portrait);assert.equal(downloaded.status,200)
   assert.deepEqual([...new Uint8Array(await downloaded.arrayBuffer()).slice(0,2)],[255,216])
+  await api('player/visibility',{method:'POST',body:JSON.stringify({visible:false})},t)
+  const hidden=schemas.collection.parse((await api('collection')).data)
+  assert.equal(hidden.revealedCount,14);assert.equal(hidden.slots[0].card,null)
   failNext=true
   const failed=(await submit(t,crypto.randomUUID())).data.jobId
   await worker()
@@ -173,6 +176,7 @@ test('15 photo uploads, async workers, recovery, consent and signed collection v
   const replacement=(await submit(t,crypto.randomUUID(),'ORIGINAL')).data.jobId
   await worker();await worker()
   const state=schemas.playerState.parse((await api('player/card',{},t)).data)
+  assert.equal(state.collectionVisibility,false)
   assert.equal(state.currentCard?.id,replacement);assert.equal(state.currentCard?.imageMode,'ORIGINAL');assert.equal(state.generationCount,2)
   assert.equal((await api('generation/status?jobId='+old,{},t)).data.card,null)
   assert.equal((await fetch(portrait)).status,404)

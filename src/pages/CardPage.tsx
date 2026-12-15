@@ -4,7 +4,6 @@ import { HoloCard } from '../components/HoloCard';
 import { SaveSheet } from '../components/SaveSheet';
 import { Logo, Modal, Toast } from '../components/ui';
 import { api, errorMessage } from '../features/api/client';
-import { markAskedPublic, wasAskedPublic } from '../features/session';
 import { useCardFit } from '../lib/hooks';
 import { setTilt, tiltSupported, useTiltEnabled } from '../lib/tilt';
 
@@ -22,7 +21,7 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
   const card = session.card!;
   const [flipped, setFlipped] = useState(false);
   const [focus, setFocus] = useState(false);
-  const [sheet, setSheet] = useState<'save' | 'more' | 'regen' | 'public' | 'leave' | null>(null);
+  const [sheet, setSheet] = useState<'save' | 'more' | 'regen' | 'leave' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [stage, size] = useCardFit<HTMLDivElement>();
   const left = session.generationsMax - session.generationsUsed;
@@ -41,16 +40,7 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
 
   const notify = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
 
-  // 새 카드 확인 후 1회: 팀 컬렉션 공개 여부를 별도로 묻는다
-  useEffect(() => {
-    if (!isPublic && !wasAskedPublic(card.id)) {
-      const t = setTimeout(() => setSheet((s) => s ?? 'public'), 900);
-      return () => clearTimeout(t);
-    }
-  }, [card.id, isPublic]);
-
   const setPublic = async (visible: boolean) => {
-    markAskedPublic(card.id);
     try {
       const now = await api.setVisibility(session.token, visible);
       onSession({ ...session, isPublic: now });
@@ -95,15 +85,15 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
       </div>
       <nav className="actions" aria-label="카드 조작">
         <button className="act" onClick={() => setFlipped((f) => !f)}><i aria-hidden="true">⟲</i><span>{flipped ? '앞면' : '뒷면'}</span></button>
-        {!focus && <button className="act" onClick={() => setSheet('save')}><i aria-hidden="true">↓</i><span>저장</span></button>}
-        <button className="act" onClick={toggleFocus}><i aria-hidden="true">{focus ? '✕' : '⛶'}</i><span>{focus ? '닫기' : '집중 보기'}</span></button>
-        {!focus && <button className="act" onClick={onCollection}><i aria-hidden="true">▦</i><span>컬렉션</span></button>}
-        {!focus && <button className="act" onClick={() => setSheet('more')}><i aria-hidden="true">⋯</i><span>더보기</span></button>}
+        {!focus && <button className="act" onClick={() => setSheet('save')}><i aria-hidden="true">↓</i><span>사진첩에 저장</span></button>}
+        <button className="act" onClick={toggleFocus}><i aria-hidden="true">{focus ? '✕' : '⛶'}</i><span>{focus ? '닫기' : '전체화면'}</span></button>
+        {!focus && <button className="act" onClick={onCollection}><i aria-hidden="true">▦</i><span>팀 컬렉션</span></button>}
+        {!focus && <button className="act" onClick={() => setSheet('more')}><i aria-hidden="true">⋯</i><span>옵션</span></button>}
       </nav>
 
       <SaveSheet card={card} refresh={refreshPortrait} open={sheet === 'save'} onClose={() => setSheet(null)} notify={notify} />
 
-      <Modal open={sheet === 'more'} onClose={() => setSheet(null)} label="더보기">
+      <Modal open={sheet === 'more'} onClose={() => setSheet(null)} label="옵션">
         <h2 className="modal-title">{card.player.nameKo}</h2>
         <div className="stack">
           <button className="btn btn-list" disabled={left <= 0} onClick={() => setSheet('regen')}>
@@ -120,7 +110,7 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
               <span className={`switch ${tiltOn ? 'is-on' : ''}`} role="switch" aria-checked={tiltOn} />
             </button>
           )}
-          <button className="btn btn-list" onClick={onLogout}><span><b>다른 이름으로 접속</b></span></button>
+          <button className="btn btn-list" onClick={onLogout}><span><b>시작 페이지로 돌아가기</b></span></button>
           <button className="btn btn-ghost" onClick={() => setSheet(null)}>닫기</button>
         </div>
       </Modal>
@@ -149,14 +139,6 @@ export default function CardPage({ session, onSession, onRegenerate, onReplay, o
         </div>
       </Modal>
 
-      <Modal open={sheet === 'public'} label="팀 컬렉션 공개">
-        <h2 className="modal-title">TEAM COLLECTION</h2>
-        <p className="modal-text">완성된 카드를 팀 컬렉션에 공개할까요?<br />공개 여부는 언제든지 바꿀 수 있습니다.</p>
-        <div className="stack">
-          <button className="btn btn-primary" onClick={() => { setSheet(null); setPublic(true); }}>공개하기</button>
-          <button className="btn btn-ghost" onClick={() => { markAskedPublic(card.id); setSheet(null); }}>나중에</button>
-        </div>
-      </Modal>
       <Toast message={toast} />
     </main>
   );
