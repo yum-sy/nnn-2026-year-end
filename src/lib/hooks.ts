@@ -42,7 +42,7 @@ export function useGridFit<T extends HTMLElement>(n: number) {
       const W = el.clientWidth, H = el.clientHeight;
       const gap = W >= 700 ? 12 : W >= 360 ? 8 : 6;
       let best = { cols: 3, w: 0, gap };
-      for (let cols = 2; cols <= Math.min(n, 10); cols++) {
+      for (let cols = Math.min(2, n); cols <= Math.min(n, 10); cols++) {
         const rows = Math.ceil(n / cols);
         const w = Math.floor(Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) * (2 / 3)));
         if (w > best.w) best = { cols, w, gap };

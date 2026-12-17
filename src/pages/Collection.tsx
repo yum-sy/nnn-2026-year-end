@@ -3,7 +3,7 @@ import type { Card, Collection as Col, Session } from '../model';
 import { CardCanvas } from '../components/CardCanvas';
 import { HoloCard } from '../components/HoloCard';
 import { useSaver } from '../components/SaveSheet';
-import { Modal, Pack, Spinner, Toast } from '../components/ui';
+import { Modal, Spinner, Toast } from '../components/ui';
 import { api, errorMessage } from '../features/api/client';
 import { Particles } from '../lib/animations/Particles';
 import { CARD_H, CARD_W, loadImage, renderCard } from '../lib/card-renderer';
@@ -13,9 +13,16 @@ import logoGold from '../assets/logo-gold.png';
 
 interface Props { session: Session | null; onSession: (s: Session) => void; onBack: () => void }
 
-/** 전체 컬렉션 기념 이미지 (비공개·미생성 슬롯은 잠긴 칸으로만 표시) */
+function publicCards(col: Col) {
+  return col.slots.flatMap(slot => slot.card ? [slot.card] : []);
+}
+
 async function collectionBlob(col: Col): Promise<Blob> {
-  const s = 0.4, cw = CARD_W * s, ch = CARD_H * s, gap = 28, cols = [5, 6, 7].find((k) => col.slots.length % k === 0) ?? 5 /* 마지막 줄이 비지 않는 열 수(21명이면 7열) */, rows = Math.ceil(col.slots.length / cols), head = 230, pad = 50;
+  const cards = publicCards(col);
+  if (!cards.length) throw new Error('EMPTY_COLLECTION');
+  const s = 0.5, cw = CARD_W * s, ch = CARD_H * s, gap = 28, head = 230, pad = 50;
+  const cols = [5, 6, 7].find(k => cards.length % k === 0) ?? Math.min(5, cards.length);
+  const rows = Math.ceil(cards.length / cols);
   const out = document.createElement('canvas');
   out.width = pad * 2 + cols * cw + (cols - 1) * gap; out.height = head + rows * ch + (rows - 1) * gap + pad;
   const ctx = out.getContext('2d')!;
@@ -28,18 +35,15 @@ async function collectionBlob(col: Col): Promise<Blob> {
   ctx.fillStyle = '#F6E6B4'; ctx.textBaseline = 'alphabetic';
   ctx.font = '800 84px "Barlow Condensed", sans-serif'; ctx.fillText('NNN 2026 YEAR-END COLLECTION', pad + 210, 118);
   ctx.fillStyle = '#C8D1DC'; ctx.font = '600 38px "Barlow Condensed", sans-serif';
-  ctx.fillText(col.complete ? 'COLLECTION COMPLETE  ·  EVERY PLAYER, A LEGEND.' : `${col.unlocked} / ${col.total} LEGENDS UNLOCKED  ·  EVERY PLAYER, A LEGEND.`, pad + 212, 174);
-  for (const [i, slot] of col.slots.entries()) {
-    const x = pad + (i % cols) * (cw + gap), y = head + Math.floor(i / cols) * (ch + gap);
-    if (slot.card) {
-      const c = await renderCard(slot.card, 'front', s);
-      try { assertPortrait(c); } catch (e) { out.width = out.height = 0; throw e; }
-      ctx.drawImage(c, x, y); c.width = c.height = 0;
-    } else {
-      ctx.fillStyle = '#12141B'; ctx.strokeStyle = 'rgba(212,175,55,.35)'; ctx.lineWidth = 3;
-      ctx.beginPath(); (ctx as any).roundRect ? (ctx as any).roundRect(x, y, cw, ch, 22) : ctx.rect(x, y, cw, ch); ctx.fill(); ctx.stroke();
-      if (logo) { ctx.globalAlpha = 0.25; const lw = cw * 0.5; ctx.drawImage(logo, x + (cw - lw) / 2, y + ch / 2 - lw * 0.4, lw, lw * (logo.naturalHeight / logo.naturalWidth)); ctx.globalAlpha = 1; }
-    }
+  ctx.fillText(`${cards.length} PLAYERS  ·  EVERY PLAYER, A LEGEND.`, pad + 212, 174);
+  for (const [i, card] of cards.entries()) {
+    const row = Math.floor(i / cols);
+    const rowCount = Math.min(cols, cards.length - row * cols);
+    const x = pad + ((cols - rowCount) / 2 + i % cols) * (cw + gap);
+    const y = head + row * (ch + gap);
+    const c = await renderCard(card, 'front', s);
+    try { assertPortrait(c); } catch (e) { out.width = out.height = 0; throw e; }
+    ctx.drawImage(c, x, y); c.width = c.height = 0;
   }
   const blob = await new Promise<Blob>((res, rej) => out.toBlob((b) => (b ? res(b) : rej(new Error('EXPORT'))), 'image/png'));
   out.width = out.height = 0;
@@ -53,7 +57,8 @@ export default function Collection({ session, onSession, onBack }: Props) {
   const [flipped, setFlipped] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [stage, size] = useCardFit<HTMLDivElement>();
-  const [gridArea, fit] = useGridFit<HTMLDivElement>(col?.slots.length ?? 0);
+  const cards = col ? publicCards(col) : [];
+  const [gridArea, fit] = useGridFit<HTMLDivElement>(cards.length);
   const notify = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
   const { busy, run, previewEl } = useSaver(notify);
 
@@ -92,7 +97,7 @@ export default function Collection({ session, onSession, onBack }: Props) {
           {col ? (complete ? (
             <><div className="col-count is-complete">COLLECTION COMPLETE</div><p className="col-sub">{col.total}명의 레전드가 모두 모였습니다. 2026년, 함께해서 완벽했습니다.</p></>
           ) : (
-            <><div className="col-count"><b>{col.unlocked}</b> / {col.total} LEGENDS UNLOCKED</div><p className="col-sub">EVERY PLAYER, A LEGEND.</p></>
+            <><div className="col-count">공개 카드 <b>{cards.length}장</b></div><p className="col-sub">EVERY PLAYER, A LEGEND.</p></>
           )) : error ? (
             <><p className="field-error" role="alert">{error}</p><button className="btn btn-small" onClick={load}>다시 시도</button></>
           ) : <Spinner />}
@@ -100,18 +105,16 @@ export default function Collection({ session, onSession, onBack }: Props) {
         {col && (
           <>
             <div className="grid-area" ref={gridArea}><div className="grid" style={{ '--cols': fit.cols, '--slot-w': `${fit.w}px`, '--grid-gap': `${fit.gap}px`, visibility: fit.w ? 'visible' : 'hidden' } as CSSProperties}>
-              {col.slots.map((s) => s.card ? (
-                <button key={s.slot} className="slot" onClick={() => { setFlipped(false); setDetail(s.card); }} aria-label={`${s.card.player.nameKo} 카드 상세 보기`}>
-                  <CardCanvas card={s.card} side="front" scale={0.3} onImageError={imageError} />
+              {cards.map((card) => (
+                <button key={card.id} className="slot" onClick={() => { setFlipped(false); setDetail(card); }} aria-label={`${card.player.nameKo} 카드 상세 보기`}>
+                  <CardCanvas card={card} side="front" scale={0.3} onImageError={imageError} />
                 </button>
-              ) : (
-                <div key={s.slot} className="slot is-locked" role="img" aria-label="잠긴 카드"><Pack locked /></div>
               ))}
             </div></div>
             <div className="col-actions">
               {mine && (
                 <button className="btn btn-list" onClick={toggleMine}>
-                  <span><b>내 카드 공개</b><small>{minePublic ? '팀 컬렉션에 공개 중' : '비공개 (잠긴 카드로 표시)'}</small></span>
+                  <span><b>내 카드 공개</b><small>{minePublic ? '팀 컬렉션에 공개 중' : '비공개'}</small></span>
                   <span className={`switch ${minePublic ? 'is-on' : ''}`} role="switch" aria-checked={minePublic} />
                 </button>
               )}
