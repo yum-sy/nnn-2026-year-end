@@ -6,49 +6,11 @@ import { useSaver } from '../components/SaveSheet';
 import { Modal, Spinner, Toast } from '../components/ui';
 import { api, errorMessage } from '../features/api/client';
 import { Particles } from '../lib/animations/Particles';
-import { CARD_H, CARD_W, loadImage, renderCard } from '../lib/card-renderer';
-import { assertPortrait, withFreshPortrait } from '../lib/download';
+import { publicCards, collectionBlob } from '../lib/collectionPoster';
+import { withFreshPortrait } from '../lib/download';
 import { useCardFit, useGridFit } from '../lib/hooks';
-import logoGold from '../assets/logo-gold.png';
 
 interface Props { session: Session | null; onSession: (s: Session) => void; onBack: () => void }
-
-function publicCards(col: Col) {
-  return col.slots.flatMap(slot => slot.card ? [slot.card] : []);
-}
-
-async function collectionBlob(col: Col): Promise<Blob> {
-  const cards = publicCards(col);
-  if (!cards.length) throw new Error('EMPTY_COLLECTION');
-  const s = 0.5, cw = CARD_W * s, ch = CARD_H * s, gap = 28, head = 230, pad = 50;
-  const cols = [5, 6, 7].find(k => cards.length % k === 0) ?? Math.min(5, cards.length);
-  const rows = Math.ceil(cards.length / cols);
-  const out = document.createElement('canvas');
-  out.width = pad * 2 + cols * cw + (cols - 1) * gap; out.height = head + rows * ch + (rows - 1) * gap + pad;
-  const ctx = out.getContext('2d')!;
-  ctx.fillStyle = '#08090D'; ctx.fillRect(0, 0, out.width, out.height);
-  const g = ctx.createRadialGradient(out.width / 2, 0, 0, out.width / 2, 0, out.width * 0.7);
-  g.addColorStop(0, 'rgba(212,175,55,.28)'); g.addColorStop(1, 'rgba(212,175,55,0)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, out.width, out.height);
-  const logo = await loadImage(logoGold).catch(() => null);
-  if (logo) ctx.drawImage(logo, pad, 46, 170, 170 * (logo.naturalHeight / logo.naturalWidth));
-  ctx.fillStyle = '#F6E6B4'; ctx.textBaseline = 'alphabetic';
-  ctx.font = '800 84px "Barlow Condensed", sans-serif'; ctx.fillText('NNN 2026 YEAR-END COLLECTION', pad + 210, 118);
-  ctx.fillStyle = '#C8D1DC'; ctx.font = '600 38px "Barlow Condensed", sans-serif';
-  ctx.fillText(`${cards.length} PLAYERS  ·  EVERY PLAYER, A LEGEND.`, pad + 212, 174);
-  for (const [i, card] of cards.entries()) {
-    const row = Math.floor(i / cols);
-    const rowCount = Math.min(cols, cards.length - row * cols);
-    const x = pad + ((cols - rowCount) / 2 + i % cols) * (cw + gap);
-    const y = head + row * (ch + gap);
-    const c = await renderCard(card, 'front', s);
-    try { assertPortrait(c); } catch (e) { out.width = out.height = 0; throw e; }
-    ctx.drawImage(c, x, y); c.width = c.height = 0;
-  }
-  const blob = await new Promise<Blob>((res, rej) => out.toBlob((b) => (b ? res(b) : rej(new Error('EXPORT'))), 'image/png'));
-  out.width = out.height = 0;
-  return blob;
-}
 
 export default function Collection({ session, onSession, onBack }: Props) {
   const [col, setCol] = useState<Col | null>(null);
@@ -112,6 +74,7 @@ export default function Collection({ session, onSession, onBack }: Props) {
               ))}
             </div></div>
             <div className="col-actions">
+              <a className="btn" href={import.meta.env.BASE_URL + 'cards/'}>앞·뒷면 다운로드</a>
               {mine && (
                 <button className="btn btn-list" onClick={toggleMine}>
                   <span><b>내 카드 공개</b><small>{minePublic ? '팀 컬렉션에 공개 중' : '비공개'}</small></span>

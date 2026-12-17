@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
     ? process.env.GITHUB_RUN_ID + '.' + process.env.GITHUB_RUN_ATTEMPT
     : 'local-' + Date.now();
   return {
+    build: { rollupOptions: { input: ['index.html', 'cards/index.html'] } },
     base: '/nnn-2026-year-end/',
     plugins: [react(), {
       name: 'deployment-version',

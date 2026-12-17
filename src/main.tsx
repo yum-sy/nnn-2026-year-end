@@ -10,6 +10,7 @@ import '@fontsource/noto-sans-kr/900.css';
 import './styles/global.css';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import CardDownloads from './pages/CardDownloads';
 import { closesAt, eventPhase, opensAt, resetAt } from '../shared/eventSchedule';
 import { RotateGate } from './components/RotateGate';
 import { installGuards } from './lib/guard';
@@ -31,7 +32,8 @@ function refreshEvent() {
   if (phase === 'preparing') {
     root.render(<main className="screen landing"><h1>공식 오픈 준비 중입니다.</h1><p>오늘 오후 6시에 만나요.</p></main>);
   } else {
-    root.render(<><App /><RotateGate /></>);
+    const downloads = location.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL + 'cards';
+    root.render(downloads ? <CardDownloads /> : <><App /><RotateGate /></>);
   }
   const next = phase === 'rehearsal' ? resetAt : phase === 'preparing' ? opensAt : closesAt;
   timer = setTimeout(refreshEvent, Math.min(next - now, 2147483647));
